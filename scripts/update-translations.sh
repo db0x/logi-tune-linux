@@ -22,6 +22,11 @@ xgettext --language=Python --keyword=_ --from-code=UTF-8 \
   --copyright-holder="logi-tune-linux contributors" \
   -o po/logi-tune-linux.pot $(find logitune -name '*.py' | sort)
 
+# The GNOME Shell extension shares the catalogue: same domain, same .po files,
+# so a translator works in one place. -j appends to what Python produced.
+xgettext --language=JavaScript --keyword=_ --from-code=UTF-8 -j \
+  -o po/logi-tune-linux.pot $(find packaging/gnome-shell -name '*.js' | sort)
+
 for po in po/*.po; do
   msgmerge --update --backup=none --quiet "$po" po/logi-tune-linux.pot
   echo "merged $po"

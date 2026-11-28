@@ -370,6 +370,14 @@ The daemon notices the extension whenever it appears or goes away, so it does
 not matter which one starts first. Without the extension it falls back to the
 default profile and says so in the journal.
 
+**The top bar shows which profile is on.** While an application profile
+overrides the defaults, a mouse icon and the profile's name appear in the top
+bar; with the default profile, nothing does. The daemon tells the extension
+whenever the profile changes, and the indicator disappears if the daemon
+stops, so it never claims a profile nothing applies. To hide it, switch off
+*Show the active profile* in the extension's settings (Extensions app, or
+`gnome-extensions prefs logi-tune-linux@renangraciano.github.io`).
+
 **Class names look different under Wayland.** A native Wayland app reports
 its application ID, an X11 app running through XWayland its `WM_CLASS`
 instance. A `wm_class` entry matches when it appears anywhere in that name,

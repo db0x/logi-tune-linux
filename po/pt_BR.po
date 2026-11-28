@@ -5,9 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: logi-tune-linux 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/renangraciano/logi-tune-linux/"
-"issues\n"
-"POT-Creation-Date: 2026-11-28 11:56+0100\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 12:57+0100\n"
 "PO-Revision-Date: 2026-09-01 13:00-0300\n"
 "Last-Translator: Renan Graciano de Souza\n"
 "Language-Team: Português do Brasil\n"
@@ -1967,3 +1966,27 @@ msgstr "Trocando de computador… o mouse vai se desconectar daqui."
 #: logitune/ui/window.py:1434
 msgid "switch computer"
 msgstr "trocar de computador"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:78
+msgid "Logi Tune Linux profile"
+msgstr "Perfil do Logi Tune Linux"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:18
+msgid "Top bar"
+msgstr "Barra superior"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:19
+msgid "The mouse itself is set up in the Logi Tune Linux window."
+msgstr "O mouse em si é configurado na janela do Logi Tune Linux."
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:23
+msgid "Show the active profile"
+msgstr "Mostrar o perfil ativo"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:24
+msgid ""
+"A mouse icon and the profile name appear while an application profile "
+"overrides the default settings."
+msgstr ""
+"Um ícone de mouse e o nome do perfil aparecem enquanto um perfil de "
+"aplicativo substitui as configurações padrão."

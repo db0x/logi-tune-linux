@@ -129,6 +129,9 @@ _XML = f"""
     <signal name="FocusChanged">
       <arg type="s"/><arg type="s"/><arg type="s"/>
     </signal>
+    <method name="ShowProfile">
+      <arg type="s" direction="in"/>
+    </method>
     <property name="Version" type="u" access="read"/>
   </interface>
 </node>
@@ -140,6 +143,8 @@ class _ExtensaoFalsa:
 
     def __init__(self, address: str, inicial: tuple[str, str, str]) -> None:
         self.foco = inicial
+        #: Nomes recebidos por ShowProfile, na ordem.
+        self.perfis: list[str] = []
         self._address = address
         self._context = GLib.MainContext.new()
         self._loop = GLib.MainLoop.new(self._context, False)
@@ -170,7 +175,11 @@ class _ExtensaoFalsa:
         self._conn.close_sync(None)
         self._context.pop_thread_default()
 
-    def _chamada(self, _c, _s, _p, _i, metodo, _params, invocacao) -> None:
+    def _chamada(self, _c, _s, _p, _i, metodo, params, invocacao) -> None:
+        if metodo == "ShowProfile":
+            self.perfis.append(params.unpack()[0])
+            invocacao.return_value(None)
+            return
         assert metodo == "GetFocus"
         invocacao.return_value(GLib.Variant("(sss)", self.foco))
 
@@ -271,3 +280,99 @@ class TestIntegracaoDBus:
             assert shell.current() is None
         finally:
             shell.close()
+
+
+def _esperar(condicao, timeout: float = 3.0) -> bool:
+    fim = time.monotonic() + timeout
+    while time.monotonic() < fim:
+        if condicao():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+@pytest.mark.skipif(Gio is None, reason="precisa do python3-gi")
+class TestPerfilNoPainel:
+    """O daemon conta à extensão qual perfil vale, para o indicador do painel."""
+
+    def test_o_perfil_chega_na_extensao(self, barramento):
+        ext = _ExtensaoFalsa(barramento, ("", "", ""))
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            assert _esperar_troca(shell)
+            shell.publish_profile("Diablo")
+            assert _esperar(lambda: ext.perfis[-1:] == ["Diablo"])
+            shell.publish_profile("")
+            assert _esperar(lambda: ext.perfis[-1:] == [""])
+        finally:
+            shell.close()
+            ext.parar()
+
+    def test_extensao_que_chega_depois_recebe_o_perfil_atual(self, barramento):
+        """O daemon só avisa quando o perfil muda; quem chega tarde precisa ouvir."""
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            _esperar_troca(shell)
+            shell.publish_profile("Editor")
+            ext = _ExtensaoFalsa(barramento, ("code", "code", ""))
+            try:
+                assert _esperar(lambda: "Editor" in ext.perfis)
+            finally:
+                ext.parar()
+        finally:
+            shell.close()
+
+    def test_sem_extensao_nao_estoura(self, barramento):
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            shell.publish_profile("Qualquer")
+            time.sleep(0.1)
+        finally:
+            shell.close()
+
+
+class _MouseSemRecursos:
+    """Um mouse sem nenhuma feature: aplicar um perfil não toca em nada."""
+
+    name = "Mouse falso"
+
+    def __getattr__(self, _nome):
+        return None
+
+
+class TestDaemonAvisaOPerfil:
+    @pytest.fixture
+    def daemon(self):
+        from logitune.config import Config, Match, Profile
+        from logitune.daemon.service import Daemon
+
+        config = Config(profiles=[Profile(name="Jogo", match=Match(wm_class=["vdiablo"]))])
+        d = Daemon(config, _MouseSemRecursos())
+        publicados: list[str] = []
+        d.focus.publish_profile = publicados.append
+        return d, publicados
+
+    def test_perfil_de_aplicacao_tem_nome(self, daemon):
+        d, publicados = daemon
+        d._apply_for_window(Window("vDiablo", ""))
+        assert publicados == ["Jogo"]
+
+    def test_perfil_padrao_vai_vazio(self, daemon):
+        d, publicados = daemon
+        d._apply_for_window(Window("vDiablo", ""))
+        d._apply_for_window(Window("code", ""))
+        assert publicados == ["Jogo", ""]
+
+    def test_mesmo_perfil_nao_repete(self, daemon):
+        d, publicados = daemon
+        d._apply_for_window(Window("vDiablo", "a"))
+        d._apply_for_window(Window("vDiablo", "b"))
+        assert publicados == ["Jogo"]
+
+    def test_x11_nao_tem_quem_mostre(self):
+        watcher = FocusWatcher()
+        watcher._backend = focus._X11Focus()
+        watcher.publish_profile("Jogo")  # não pode estourar

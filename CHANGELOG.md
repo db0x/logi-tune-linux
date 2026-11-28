@@ -20,6 +20,10 @@ changes; they are always called out under **Changed** with a migration note.
   ships it; `scripts/install-gnome-extension.sh` installs it from source.
   `logitune doctor` checks whether it is running, and no longer asks for
   python-xlib on Wayland, where it is of no use.
+- **The active profile in the GNOME top bar.** While an application profile
+  overrides the defaults, the extension shows a mouse icon and the profile's
+  name. It can be switched off in the extension's settings, which are
+  translated along with the rest of the program.
 
 ### Fixed
 

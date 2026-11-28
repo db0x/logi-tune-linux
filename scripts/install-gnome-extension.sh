@@ -21,8 +21,20 @@ if [ "${1:-}" = "--uninstall" ]; then
   exit 0
 fi
 
+rm -rf "$dest"
 mkdir -p "$dest"
-install -m 644 "$root/packaging/gnome-shell/$UUID/"* "$dest/"
+cp -r "$root/packaging/gnome-shell/$UUID/." "$dest/"
+
+# The shell reads the settings from a compiled schema next to the extension,
+# and translations from locale/ inside it.
+glib-compile-schemas --strict "$dest/schemas"
+if command -v msgfmt >/dev/null; then
+  for po in "$root"/po/*.po; do
+    lang=$(basename "$po" .po)
+    mkdir -p "$dest/locale/$lang/LC_MESSAGES"
+    msgfmt -o "$dest/locale/$lang/LC_MESSAGES/logi-tune-linux.mo" "$po"
+  done
+fi
 echo "Installed $dest"
 
 if ! command -v gnome-extensions >/dev/null; then

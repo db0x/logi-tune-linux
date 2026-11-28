@@ -1,15 +1,14 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR logi-tune-linux contributors
-# This file is distributed under the same license as the logi-tune-linux package.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: logi-tune-linux 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/renangraciano/logi-tune-linux/"
-"issues\n"
-"POT-Creation-Date: 2026-11-28 11:56+0100\n"
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 12:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1877,4 +1876,26 @@ msgstr ""
 
 #: logitune/ui/window.py:1434
 msgid "switch computer"
+msgstr ""
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:78
+msgid "Logi Tune Linux profile"
+msgstr ""
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:18
+msgid "Top bar"
+msgstr ""
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:19
+msgid "The mouse itself is set up in the Logi Tune Linux window."
+msgstr ""
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:23
+msgid "Show the active profile"
+msgstr ""
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:24
+msgid ""
+"A mouse icon and the profile name appear while an application profile "
+"overrides the default settings."
 msgstr ""

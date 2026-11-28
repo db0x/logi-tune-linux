@@ -169,6 +169,12 @@ class FocusWatcher:
     def drain_events(self) -> bool:
         return self._backend.drain_events() if self._backend is not None else False
 
+    def publish_profile(self, name: str) -> None:
+        """Avisa quem mostra o perfil ativo; no X11 ninguém mostra."""
+        publicar = getattr(self._backend, "publish_profile", None)
+        if publicar is not None:
+            publicar(name)
+
 
 # -- X11 -------------------------------------------------------------------
 
@@ -297,7 +303,12 @@ class ShellFocus:
         self._window: Window | None = None
         self._thread: threading.Thread | None = None
         self._loop = None
+        self._context = None
+        self._bus = None
         self._warned_missing = False
+        #: Perfil que a extensão deve mostrar; vazio é o padrão (nada a mostrar).
+        self._profile = ""
+        self._extension_present = False
 
     # -- ciclo de vida -------------------------------------------------
 
@@ -319,6 +330,7 @@ class ShellFocus:
         os.set_blocking(self._write_fd, False)
 
         context = GLib.MainContext.new()
+        self._context = context
         self._loop = GLib.MainLoop.new(context, False)
         pronto = threading.Event()
         falha: list[Exception] = []
@@ -329,6 +341,7 @@ class ShellFocus:
             bus = None
             try:
                 bus = _private_session_bus()
+                self._bus = bus
                 # Assinar antes de vigiar o nome: uma troca de foco entre as
                 # duas chamadas não se perde.
                 assinatura = bus.signal_subscribe(
@@ -360,6 +373,7 @@ class ShellFocus:
             if bus is not None:
                 if assinatura is not None:
                     bus.signal_unsubscribe(assinatura)
+                self._bus = None
                 bus.close_sync(None)
             context.pop_thread_default()
 
@@ -380,6 +394,7 @@ class ShellFocus:
             self._thread.join(timeout=2)
             self._thread = None
         self._loop = None
+        self._context = None
         for fd in (self._read_fd, self._write_fd):
             if fd is not None:
                 os.close(fd)
@@ -409,7 +424,52 @@ class ShellFocus:
             changed = True
         return changed
 
+    def publish_profile(self, name: str) -> None:
+        """Diz à extensão qual perfil vale agora; vazio é o padrão.
+
+        Chamado da thread do daemon. A conexão pertence à thread do D-Bus,
+        então o envio é agendado no contexto dela em vez de feito daqui.
+        """
+        from gi.repository import GLib
+
+        with self._lock:
+            self._profile = name
+        if self._context is None:
+            return
+        fonte = GLib.idle_source_new()
+        fonte.set_callback(lambda *_: self._send_profile() or False)
+        fonte.attach(self._context)
+
     # -- chamado na thread do D-Bus ------------------------------------
+
+    def _send_profile(self) -> None:
+        if self._bus is None or not self._extension_present:
+            return
+        from gi.repository import Gio, GLib
+
+        with self._lock:
+            nome = self._profile
+
+        def resposta(source, result) -> None:
+            try:
+                source.call_finish(result)
+            except GLib.Error as exc:
+                # Uma extensão antiga não tem ShowProfile; o foco segue
+                # funcionando, só o indicador no painel fica de fora.
+                logger.debug("a extensão não mostrou o perfil: %s", exc.message)
+
+        self._bus.call(
+            SHELL_BUS_NAME,
+            SHELL_OBJECT_PATH,
+            SHELL_INTERFACE,
+            "ShowProfile",
+            GLib.Variant("(s)", (nome,)),
+            None,
+            Gio.DBusCallFlags.NONE,
+            2000,
+            None,
+            resposta,
+        )
 
     def set_window(self, window: Window | None) -> None:
         """Guarda a janela e acorda o daemon."""
@@ -431,6 +491,10 @@ class ShellFocus:
 
         logger.info("extensão do GNOME Shell encontrada; perfis por aplicação ativos")
         self._warned_missing = False
+        self._extension_present = True
+        # Uma extensão que acabou de (re)aparecer não sabe o perfil atual, e o
+        # daemon só avisa quando ele muda.
+        self._send_profile()
 
         def resposta(source, result) -> None:
             try:
@@ -454,6 +518,7 @@ class ShellFocus:
         )
 
     def _on_vanished(self, _conn, _name) -> None:
+        self._extension_present = False
         if not self._warned_missing:
             logger.warning(
                 "extensão do GNOME Shell não está ativa; perfis por aplicação "
