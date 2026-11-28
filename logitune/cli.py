@@ -522,26 +522,50 @@ def _diagnostico() -> list[tuple[bool, str, str]]:
         )
 
     # -- sessão gráfica ----------------------------------------------
+    from logitune.daemon import focus as focus_module
+
     sessao = os.environ.get("XDG_SESSION_TYPE", _("unknown"))
+    wayland = sessao == "wayland"
+    # No Wayland só o GNOME tem caminho para o foco, e é pela extensão.
+    gnome_wayland = wayland and focus_module.is_gnome()
     itens.append(
         (
-            sessao != "wayland",
+            not wayland or gnome_wayland,
             _("graphical session"),
             f"{sessao}"
-            + ("" if sessao != "wayland" else _(" — per-application profiles are disabled")),
+            + (
+                _(" — per-application profiles are disabled")
+                if wayland and not gnome_wayland
+                else ""
+            ),
         )
     )
 
-    tem_xlib = importlib.util.find_spec("Xlib") is not None
-    itens.append(
-        (
-            tem_xlib,
-            "python-xlib",
-            _("available (per-application profiles)")
-            if tem_xlib
-            else _("missing — sudo apt install python3-xlib"),
+    if gnome_wayland:
+        ativa = focus_module.shell_extension_active()
+        if ativa:
+            detalhe = _("active (per-application profiles)")
+        elif ativa is None:
+            detalhe = _("could not ask the session bus")
+        else:
+            detalhe = _(
+                "not active — run 'gnome-extensions enable {}'; "
+                "if it is not found, log out and back in first"
+            ).format(focus_module.SHELL_EXTENSION_UUID)
+        itens.append((bool(ativa), _("GNOME Shell extension"), detalhe))
+    else:
+        # O python-xlib só serve à sessão X11; no Wayland a falta dele não
+        # é problema nenhum, e acusá-la só confundiria.
+        tem_xlib = importlib.util.find_spec("Xlib") is not None
+        itens.append(
+            (
+                tem_xlib,
+                "python-xlib",
+                _("available (per-application profiles)")
+                if tem_xlib
+                else _("missing — sudo apt install python3-xlib"),
+            )
         )
-    )
 
     # -- configuração ------------------------------------------------
     # Um JSON quebrado faz o daemon cair nos padrões em silêncio: os ajustes

@@ -66,6 +66,9 @@ class LogituneWindow(Adw.ApplicationWindow):
         self._scoped_groups: list[tuple[Adw.PreferencesGroup, str, bool]] = []
         #: Perfil em edição: ``None`` é o global, senão o índice em profiles.
         self._profile_index: int | None = None
+        #: Perfil pedido de fora (``--profile``) antes de a página existir.
+        self._pending_profile: str | None = None
+        self._remove_button: Gtk.Button | None = None
 
         self._toasts = Adw.ToastOverlay()
         header = Adw.HeaderBar()
@@ -214,6 +217,9 @@ class LogituneWindow(Adw.ApplicationWindow):
         # mandar a página ao topo — não tinha nada para rolar.
         self._toasts.set_child(page)
         self._rebuild_profile_bar()
+        if self._pending_profile is not None:
+            pedido, self._pending_profile = self._pending_profile, None
+            self.show_profile(pedido)
 
         # A primeira linha focável ganhava o foco sozinha, e o rolador ia
         # atrás dela: a janela abria no meio da página, com uma linha
@@ -619,18 +625,47 @@ class LogituneWindow(Adw.ApplicationWindow):
         adicionar.connect("clicked", lambda _b: self._add_profile())
         self._profile_bar.append(adicionar)
 
-        if self._profile_index is not None:
-            remover = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Remove this profile"))
-            remover.add_css_class("flat")
-            remover.connect("clicked", lambda _b: self._remove_profile())
-            self._profile_bar.append(remover)
+        # Criado sempre e só escondido no Global. Trocar de aba não remonta a
+        # barra, então um botão criado só quando já havia perfil escolhido
+        # faltava ao abrir um perfil a partir do Global — e sobrava ao voltar.
+        self._remove_button = Gtk.Button(
+            icon_name="user-trash-symbolic", tooltip_text=_("Remove this profile")
+        )
+        self._remove_button.add_css_class("flat")
+        self._remove_button.connect("clicked", lambda _b: self._remove_profile())
+        self._remove_button.set_visible(self._profile_index is not None)
+        self._profile_bar.append(self._remove_button)
 
         self._profile_bar.set_visible(True)
+
+    def show_profile(self, nome: str) -> None:
+        """Abre a aba do perfil com esse nome.
+
+        É o que o indicador do GNOME Shell pede ao ser clicado. Antes de a
+        página existir (o mouse ainda sendo procurado) o pedido fica guardado
+        e é atendido quando ela fica pronta.
+        """
+        if self._remove_button is None:
+            self._pending_profile = nome
+            return
+        config = self._store.load()
+        indice = next((i for i, p in enumerate(config.profiles) if p.name == nome), None)
+        if indice is None:
+            self._toast(_("No profile named “{}”.").format(nome))
+            return
+        if indice == self._profile_index:
+            return
+        self._profile_index = indice
+        self._rebuild_profile_bar()
+        self._refresh_group_scopes()
+        self._refresh_setting_rows()
+        self._refresh_all_button_rows()
 
     def _on_profile_toggled(self, botao: Gtk.ToggleButton, indice) -> None:
         if not botao.get_active() or self._profile_index == indice:
             return
         self._profile_index = indice
+        self._remove_button.set_visible(indice is not None)
         self._refresh_group_scopes()
         self._refresh_setting_rows()
         self._refresh_all_button_rows()

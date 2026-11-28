@@ -402,6 +402,11 @@ class Daemon:
         self._setup_actions(settings)
         self.state.profile_name = name
         self.state.window = window
+        # O painel do GNOME só mostra perfis de aplicação; o padrão não é
+        # novidade. Pergunta ao config em vez de comparar com o nome, que um
+        # perfil poderia repetir.
+        de_aplicacao = self.config.profile_for(window_class, window_title) is not None
+        self.focus.publish_profile(name if de_aplicacao else "")
 
     def _haptic_feedback(self, kind: Feedback, gesture: Gesture) -> None:
         """Vibra para confirmar um gesto.

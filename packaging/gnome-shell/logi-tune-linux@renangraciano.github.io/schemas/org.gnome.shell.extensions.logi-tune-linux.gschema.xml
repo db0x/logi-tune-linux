@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.logi-tune-linux"
+          path="/org/gnome/shell/extensions/logi-tune-linux/">
+    <key name="show-profile-indicator" type="b">
+      <default>true</default>
+      <summary>Show the active profile in the top bar</summary>
+      <description>
+        While an application profile overrides the default settings, a mouse
+        icon appears in the top bar. Its menu names the profile and opens it
+        in the Logi Tune Linux window.
+      </description>
+    </key>
+  </schema>
+</schemalist>

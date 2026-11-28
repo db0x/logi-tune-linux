@@ -10,6 +10,31 @@ changes; they are always called out under **Changed** with a migration note.
 
 ## [Unreleased]
 
+### Added
+
+- **One-command install** for Ubuntu and Debian:
+  `bash <(curl -fsSL …/install.sh)` clones the repository, builds the `.deb`,
+  installs it with apt, starts the service and enables the GNOME extension.
+  Re-running it updates; `--uninstall` removes it.
+- **German translation** (`po/de.po`). Used automatically in a German
+  session, or with `LOGITUNE_LANG=de`.
+- **Per-application profiles on Wayland (GNOME).** A small GNOME Shell
+  extension (`packaging/gnome-shell/`) reports the focused window to the
+  daemon over D-Bus, since Wayland hides it from ordinary programs. The `.deb`
+  ships it; `scripts/install-gnome-extension.sh` installs it from source.
+  `logitune doctor` checks whether it is running, and no longer asks for
+  python-xlib on Wayland, where it is of no use.
+- **The active profile in the GNOME top bar.** While an application profile
+  overrides the defaults, the extension shows a mouse icon; its menu names
+  the profile and opens it in the window (`logitune-gui --profile NAME`). It
+  can be switched off in the extension's settings, which are
+  translated along with the rest of the program.
+
+### Fixed
+
+- The test suite no longer depends on the session language: it failed on a
+  German or Portuguese machine with the catalogues compiled.
+
 ## [0.2.0] - 2026-09-02
 
 The release where the mouse becomes configurable without a text editor. 0.1.0

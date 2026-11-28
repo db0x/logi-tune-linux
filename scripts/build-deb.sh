@@ -101,6 +101,25 @@ install -Dm644 packaging/desktop/io.github.renangraciano.LogiTuneLinux.desktop \
 install -Dm644 packaging/icons/io.github.renangraciano.LogiTuneLinux.svg \
   "$MONTAGEM/usr/share/icons/hicolor/scalable/apps/io.github.renangraciano.LogiTuneLinux.svg"
 
+# A extensão do GNOME Shell é o que dá perfis por aplicação no Wayland. O
+# shell procura extensões de sistema em /usr/share/gnome-shell/extensions;
+# instalada ali ela vale para todo usuário, mas cada um ainda a liga.
+while IFS= read -r arquivo; do
+  install -Dm644 "$arquivo" "$MONTAGEM/usr/share/gnome-shell/extensions/${arquivo#packaging/gnome-shell/}"
+done < <(find packaging/gnome-shell -type f)
+
+# O shell lê as configurações da extensão de um schema compilado ao lado
+# dela, e as traduções de locale/ ali dentro — os mesmos catálogos do resto
+# do programa, que o wheel já trouxe compilados.
+for ext in "$MONTAGEM"/usr/share/gnome-shell/extensions/*/; do
+  glib-compile-schemas --strict "$ext/schemas"
+  for mo in "$ARVORE"/logitune/locale/*/LC_MESSAGES/*.mo; do
+    [ -e "$mo" ] || continue
+    destino="$ext/locale/${mo#"$ARVORE"/logitune/locale/}"
+    install -Dm644 "$mo" "$destino"
+  done
+done
+
 # -- 5. documentação exigida pela política --------------------------------
 DOC="$MONTAGEM/usr/share/doc/$PACOTE"
 mkdir -p "$DOC"
@@ -173,13 +192,19 @@ if [ "$1" = "configure" ]; then
 
     cat <<'AVISO'
 
-logi-tune-linux instalado. Faltam dois passos que só você pode dar:
+logi-tune-linux instalado. Faltam alguns passos que só você pode dar:
 
   1. Reconecte o receptor (ou o mouse) para a regra udev valer, e faça
      logout/login para o acesso ao /dev/uinput.
   2. Ligue o serviço de usuário, que é quem aplica ações e perfis:
 
        systemctl --user enable --now logitune-daemon
+
+  3. No GNOME com Wayland, ligue a extensão que informa a janela em foco
+     (perfis por aplicação). Se ela não for encontrada, faça logout/login
+     antes — o shell só enxerga extensões novas num login novo:
+
+       gnome-extensions enable logi-tune-linux@renangraciano.github.io
 
   Depois, "logitune doctor" confere cada passo e diz o que falta.
 

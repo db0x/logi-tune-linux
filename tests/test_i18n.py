@@ -20,6 +20,7 @@ from logitune import i18n
 PO_DIR = Path(__file__).resolve().parent.parent / "po"
 POT = PO_DIR / "logi-tune-linux.pot"
 FONTES = Path(__file__).resolve().parent.parent / "logitune"
+EXTENSAO = Path(__file__).resolve().parent.parent / "packaging" / "gnome-shell"
 
 
 def _mensagens(caminho: Path) -> set[str]:
@@ -52,7 +53,9 @@ class TestFallback:
         try:
             assert i18n._("Buttons") == "Buttons"
         finally:
-            monkeypatch.delenv("LOGITUNE_LANG", raising=False)
+            # Devolve o idioma que a suíte fixou (conftest.py), não o da
+            # sessão: apagar a variável deixava os testes seguintes traduzidos.
+            monkeypatch.undo()
             i18n.reload_language()
 
 
@@ -141,6 +144,14 @@ class TestCobertura:
         subprocess.run(
             ["xgettext", "--language=Python", "--keyword=_", "--from-code=UTF-8",
              "-o", str(gerado), *arquivos],
+            check=True,
+            capture_output=True,
+        )
+        # A extensão do GNOME Shell divide o mesmo catálogo.
+        extensao = sorted(str(p) for p in EXTENSAO.rglob("*.js"))
+        subprocess.run(
+            ["xgettext", "--language=JavaScript", "--keyword=_", "--from-code=UTF-8",
+             "-j", "-o", str(gerado), *extensao],
             check=True,
             capture_output=True,
         )
