@@ -124,14 +124,27 @@ class ResolvedAction:
             return Availability(False, f"falta preencher: {nomes}")
         return self.spec.available()
 
-    def run(self, device=None, power=None) -> None:
+    def _context(self, device, power) -> ActionContext:
         parametros = {
             p.name: p.default
             for p in self.spec.parameters
             if p.default is not None and p.name not in self.params
         }
         parametros.update(self.params)
-        self.spec.run(ActionContext(params=parametros, device=device, power=power))
+        return ActionContext(params=parametros, device=device, power=power)
+
+    @property
+    def holds(self) -> bool:
+        """Dura enquanto o botão estiver pressionado, e precisa ser solta."""
+        return self.spec.release is not None
+
+    def run(self, device=None, power=None) -> None:
+        self.spec.run(self._context(device, power))
+
+    def release(self, device=None, power=None) -> None:
+        """Encerra uma ação que dura; nas outras não faz nada."""
+        if self.spec.release is not None:
+            self.spec.release(self._context(device, power))
 
 
 def resolve(binding: Binding, registry: Registry | None = None) -> ResolvedAction:

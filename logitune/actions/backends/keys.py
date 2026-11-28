@@ -292,3 +292,134 @@ def availability() -> Availability:
 def tap(text: str) -> None:
     """Emite um atalho escrito como ``"ctrl+shift+t"``."""
     keyboard().tap(parse_shortcut(text))
+
+
+def hold(text: str) -> None:
+    """Pressiona o atalho e o deixa pressionado até :func:`let_go`.
+
+    É o que um botão do mouse faz por um Alt de jogo: a tecla fica em baixo
+    enquanto o botão estiver em baixo. Um toque rápido de Alt não mostraria
+    nada.
+    """
+    atalho = parse_shortcut(text)
+    teclado = keyboard()
+    for code in (*atalho.modifiers, atalho.key):
+        teclado.press(code)
+
+
+def let_go(text: str) -> None:
+    """Solta o que :func:`hold` pressionou, na ordem inversa."""
+    atalho = parse_shortcut(text)
+    teclado = keyboard()
+    for code in reversed((*atalho.modifiers, atalho.key)):
+        teclado.release(code)
+
+
+#: O nome que cada modificador ganha ao ser gravado — os apelidos que
+#: :func:`parse_shortcut` reconhece como modificador. Sem isso "leftctrl+t"
+#: seria lido como duas teclas principais.
+_MODIFIER_NAMES = {
+    "KEY_LEFTCTRL": "ctrl",
+    "KEY_RIGHTCTRL": "rctrl",
+    "KEY_LEFTSHIFT": "shift",
+    "KEY_RIGHTSHIFT": "rshift",
+    "KEY_LEFTALT": "alt",
+    "KEY_RIGHTALT": "altgr",
+    "KEY_LEFTMETA": "super",
+    "KEY_RIGHTMETA": "super",
+}
+
+
+def is_modifier(code: int) -> bool:
+    """Se o código do kernel é de um modificador (Ctrl, Shift, Alt, Super)."""
+    ecodes = _ecodes()
+    return any(ecodes.ecodes.get(nome) == code for nome in _MODIFIER_NAMES)
+
+
+def shortcut_text(codes: list[int]) -> str:
+    """Escreve teclas do kernel como texto que :func:`parse_shortcut` lê.
+
+    Existe para a gravação de atalhos na interface: ela recebe o código de
+    hardware da tecla, que é o mesmo que o uinput emite, então o que se grava
+    é a tecla física — independente do layout do teclado.
+    """
+    ecodes = _ecodes()
+    modificadores: list[str] = []
+    teclas: list[str] = []
+    for code in codes:
+        nomes = ecodes.KEY.get(code)
+        if isinstance(nomes, (list, tuple)):
+            nomes = nomes[0]
+        if not isinstance(nomes, str):
+            raise ActionError(f"tecla desconhecida: {code}")
+        apelido = _MODIFIER_NAMES.get(nomes)
+        if apelido is not None:
+            if apelido not in modificadores:
+                modificadores.append(apelido)
+        else:
+            teclas.append(nomes.removeprefix("KEY_").lower())
+    return "+".join([*modificadores, *teclas])
+
+
+# -- gravação de atalhos pela interface --------------------------------------
+
+#: Resultado de :meth:`ShortcutCapture.press` quando a gravação foi cancelada.
+CANCELLED = object()
+
+_NOMES = {
+    "ctrl": "Ctrl", "rctrl": "Ctrl (R)", "shift": "Shift", "rshift": "Shift (R)",
+    "alt": "Alt", "altgr": "AltGr", "super": "Super",
+}
+
+
+def format_shortcut(texto: str) -> str:
+    """``ctrl+shift+t`` como se mostra: ``Ctrl + Shift + T``."""
+    if not texto:
+        return ""
+    partes = []
+    for parte in texto.split("+"):
+        if parte in _NOMES:
+            partes.append(_NOMES[parte])
+        elif len(parte) == 1:
+            partes.append(parte.upper())
+        else:
+            partes.append(parte.capitalize())
+    return " + ".join(partes)
+
+
+class ShortcutCapture:
+    """Decide, tecla a tecla, quando a gravação terminou e com o quê.
+
+    Mora aqui, sem GTK, para a suíte testar também onde não há interface. Regras:
+
+    - uma tecla comum termina na hora, com os modificadores que estavam em
+      baixo: ``ctrl`` + ``t`` dá ``ctrl+t``;
+    - só modificadores terminam ao soltar o primeiro deles: apertar e soltar
+      Alt dá ``alt``, que é o caso de um jogo;
+    - Esc sozinho cancela. Com modificador (``ctrl+esc``) é uma tecla comum.
+    """
+
+    def __init__(self) -> None:
+        self._esc = _ecodes().ecodes["KEY_ESC"]
+        self._modificadores: list[int] = []
+
+    @property
+    def held(self) -> str:
+        """O que está em baixo agora, para mostrar enquanto se grava."""
+        if not self._modificadores:
+            return ""
+        return shortcut_text(self._modificadores)
+
+    def press(self, code: int):
+        if code == self._esc and not self._modificadores:
+            return CANCELLED
+        if is_modifier(code):
+            if code not in self._modificadores:
+                self._modificadores.append(code)
+            return None
+        return shortcut_text([*self._modificadores, code])
+
+    def release(self, code: int):
+        if is_modifier(code) and code in self._modificadores:
+            return shortcut_text(self._modificadores)
+        return None

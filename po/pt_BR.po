@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: logi-tune-linux 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 13:05+0100\n"
+"POT-Creation-Date: 2026-11-28 14:27+0100\n"
 "PO-Revision-Date: 2026-09-01 13:00-0300\n"
 "Last-Translator: Renan Graciano de Souza\n"
 "Language-Team: Português do Brasil\n"
@@ -319,19 +319,39 @@ msgstr "Endereço ou caminho"
 msgid "Keyboard shortcut"
 msgstr "Atalho de teclado"
 
+#: logitune/actions/catalog.py:251
+msgid "Presses a key or a combination once, like Ctrl+Shift+T"
+msgstr "Aperta uma tecla ou combinação uma vez, como Ctrl+Shift+T"
+
 #: logitune/actions/catalog.py:252
 msgid "Shortcut"
 msgstr "Atalho"
 
 #: logitune/actions/catalog.py:258
+msgid "Hold a key"
+msgstr "Segurar uma tecla"
+
+#: logitune/actions/catalog.py:261
+msgid ""
+"Holds a key or a combination down for as long as the mouse button is held — "
+"the Alt that shows items in a game"
+msgstr ""
+"Segura uma tecla ou combinação enquanto o botão do mouse estiver pressionado "
+"— o Alt que mostra os itens num jogo"
+
+#: logitune/actions/catalog.py:264
+msgid "Key"
+msgstr "Tecla"
+
+#: logitune/actions/catalog.py:271
 msgid "Run a command"
 msgstr "Executar um comando"
 
-#: logitune/actions/catalog.py:260
+#: logitune/actions/catalog.py:273
 msgid "Runs a command line; the escape hatch for whatever the catalogue misses"
 msgstr "Roda uma linha de comando; é a saída para o que o catálogo não cobre"
 
-#: logitune/actions/catalog.py:261
+#: logitune/actions/catalog.py:274
 msgid "Command line"
 msgstr "Linha de comando"
 
@@ -1225,27 +1245,27 @@ msgstr "roda livre"
 msgid "ratchet"
 msgstr "catraca"
 
-#: logitune/ui/action_picker.py:52
+#: logitune/ui/action_picker.py:53
 msgid "Pick from the installed applications"
 msgstr "Escolha entre os aplicativos instalados"
 
-#: logitune/ui/action_picker.py:94
+#: logitune/ui/action_picker.py:95
 msgid "{} — not installed any more"
 msgstr "{} — não está mais instalado"
 
-#: logitune/ui/action_picker.py:109
+#: logitune/ui/action_picker.py:110
 msgid "Choose an action"
 msgstr "Escolher ação"
 
-#: logitune/ui/action_picker.py:119
+#: logitune/ui/action_picker.py:120
 msgid "Filter actions"
 msgstr "Filtrar ações"
 
-#: logitune/ui/action_picker.py:146
+#: logitune/ui/action_picker.py:147
 msgid "Recommended"
 msgstr "Recomendável"
 
-#: logitune/ui/action_picker.py:233
+#: logitune/ui/action_picker.py:236
 msgid "Assign"
 msgstr "Atribuir"
 
@@ -1364,6 +1384,26 @@ msgstr "Manter os gestos"
 #: logitune/ui/button_dialog.py:236
 msgid "Discard"
 msgstr "Descartar"
+
+#: logitune/ui/shortcut_recorder.py:52
+msgid "Record a shortcut"
+msgstr "Gravar um atalho"
+
+#: logitune/ui/shortcut_recorder.py:60
+msgid "Press the key or combination"
+msgstr "Aperte a tecla ou a combinação"
+
+#: logitune/ui/shortcut_recorder.py:61
+msgid "Esc cancels."
+msgstr "Esc cancela."
+
+#: logitune/ui/shortcut_recorder.py:129
+msgid "Record"
+msgstr "Gravar"
+
+#: logitune/ui/shortcut_recorder.py:145
+msgid "Not set yet"
+msgstr "Ainda não definido"
 
 #: logitune/ui/wheel_dialog.py:49
 msgid "Scroll sideways"
@@ -1979,19 +2019,19 @@ msgstr "Trocando de computador… o mouse vai se desconectar daqui."
 msgid "switch computer"
 msgstr "trocar de computador"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:90
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:95
 msgid "Logi Tune Linux profile"
 msgstr "Perfil do Logi Tune Linux"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:93
-msgid "Active profile"
-msgstr "Perfil ativo"
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:98
+msgid "Open settings"
+msgstr "Abrir configurações"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:112
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:156
 msgid "Logi Tune Linux not found"
 msgstr "Logi Tune Linux não encontrado"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:113
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:157
 msgid "The logitune-gui command is not installed or not on the path."
 msgstr "O comando logitune-gui não está instalado ou não está no PATH."
 
@@ -2010,8 +2050,12 @@ msgstr "Mostrar o perfil ativo"
 #: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:24
 msgid ""
 "A mouse icon appears while an application profile overrides the default "
-"settings. Its menu names the profile and opens it in Logi Tune Linux."
+"settings. Hovering it shows the profile and its app; its menu opens the "
+"profile in Logi Tune Linux."
 msgstr ""
 "Um ícone de mouse aparece enquanto um perfil de aplicativo substitui as "
-"configurações padrão. O menu dele mostra o perfil e o abre no Logi Tune "
-"Linux."
+"configurações padrão. Ao passar o mouse, ele mostra o perfil e o aplicativo; "
+"o menu dele abre o perfil no Logi Tune Linux."
+
+#~ msgid "Active profile"
+#~ msgstr "Perfil ativo"

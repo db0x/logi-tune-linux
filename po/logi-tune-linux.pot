@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 13:05+0100\n"
+"POT-Creation-Date: 2026-11-28 14:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -321,19 +321,37 @@ msgstr ""
 msgid "Keyboard shortcut"
 msgstr ""
 
+#: logitune/actions/catalog.py:251
+msgid "Presses a key or a combination once, like Ctrl+Shift+T"
+msgstr ""
+
 #: logitune/actions/catalog.py:252
 msgid "Shortcut"
 msgstr ""
 
 #: logitune/actions/catalog.py:258
-msgid "Run a command"
-msgstr ""
-
-#: logitune/actions/catalog.py:260
-msgid "Runs a command line; the escape hatch for whatever the catalogue misses"
+msgid "Hold a key"
 msgstr ""
 
 #: logitune/actions/catalog.py:261
+msgid ""
+"Holds a key or a combination down for as long as the mouse button is held — "
+"the Alt that shows items in a game"
+msgstr ""
+
+#: logitune/actions/catalog.py:264
+msgid "Key"
+msgstr ""
+
+#: logitune/actions/catalog.py:271
+msgid "Run a command"
+msgstr ""
+
+#: logitune/actions/catalog.py:273
+msgid "Runs a command line; the escape hatch for whatever the catalogue misses"
+msgstr ""
+
+#: logitune/actions/catalog.py:274
 msgid "Command line"
 msgstr ""
 
@@ -1201,27 +1219,27 @@ msgstr ""
 msgid "ratchet"
 msgstr ""
 
-#: logitune/ui/action_picker.py:52
+#: logitune/ui/action_picker.py:53
 msgid "Pick from the installed applications"
 msgstr ""
 
-#: logitune/ui/action_picker.py:94
+#: logitune/ui/action_picker.py:95
 msgid "{} — not installed any more"
 msgstr ""
 
-#: logitune/ui/action_picker.py:109
+#: logitune/ui/action_picker.py:110
 msgid "Choose an action"
 msgstr ""
 
-#: logitune/ui/action_picker.py:119
+#: logitune/ui/action_picker.py:120
 msgid "Filter actions"
 msgstr ""
 
-#: logitune/ui/action_picker.py:146
+#: logitune/ui/action_picker.py:147
 msgid "Recommended"
 msgstr ""
 
-#: logitune/ui/action_picker.py:233
+#: logitune/ui/action_picker.py:236
 msgid "Assign"
 msgstr ""
 
@@ -1337,6 +1355,26 @@ msgstr ""
 
 #: logitune/ui/button_dialog.py:236
 msgid "Discard"
+msgstr ""
+
+#: logitune/ui/shortcut_recorder.py:52
+msgid "Record a shortcut"
+msgstr ""
+
+#: logitune/ui/shortcut_recorder.py:60
+msgid "Press the key or combination"
+msgstr ""
+
+#: logitune/ui/shortcut_recorder.py:61
+msgid "Esc cancels."
+msgstr ""
+
+#: logitune/ui/shortcut_recorder.py:129
+msgid "Record"
+msgstr ""
+
+#: logitune/ui/shortcut_recorder.py:145
+msgid "Not set yet"
 msgstr ""
 
 #: logitune/ui/wheel_dialog.py:49
@@ -1890,19 +1928,19 @@ msgstr ""
 msgid "switch computer"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:90
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:95
 msgid "Logi Tune Linux profile"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:93
-msgid "Active profile"
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:98
+msgid "Open settings"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:112
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:156
 msgid "Logi Tune Linux not found"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:113
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:157
 msgid "The logitune-gui command is not installed or not on the path."
 msgstr ""
 
@@ -1921,5 +1959,6 @@ msgstr ""
 #: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:24
 msgid ""
 "A mouse icon appears while an application profile overrides the default "
-"settings. Its menu names the profile and opens it in Logi Tune Linux."
+"settings. Hovering it shows the profile and its app; its menu opens the "
+"profile in Logi Tune Linux."
 msgstr ""

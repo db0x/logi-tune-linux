@@ -12,6 +12,12 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Added
 
+- **Hold a key** (`key.hold`): a key or combination stays down for as long as
+  the mouse button does, for games that want Alt or Shift held. It is let go
+  when the button comes up, the profile changes or the daemon stops.
+- **Shortcuts are recorded, not typed.** The window records the key or
+  combination you press, so names, layouts and stray quotes no longer get in
+  the way. Enter in a parameter field now assigns, as the button does.
 - **One-command install** for Ubuntu and Debian:
   `bash <(curl -fsSL …/install.sh)` clones the repository, builds the `.deb`,
   installs it with apt, starts the service and enables the GNOME extension.
@@ -25,13 +31,15 @@ changes; they are always called out under **Changed** with a migration note.
   `logitune doctor` checks whether it is running, and no longer asks for
   python-xlib on Wayland, where it is of no use.
 - **The active profile in the GNOME top bar.** While an application profile
-  overrides the defaults, the extension shows a mouse icon; its menu names
-  the profile and opens it in the window (`logitune-gui --profile NAME`). It
+  overrides the defaults, the extension shows a mouse icon. Hovering it shows
+  the profile and its app's icon; its menu opens the profile in the window
+  (`logitune-gui --profile NAME`). It
   can be switched off in the extension's settings, which are
   translated along with the rest of the program.
 
 ### Fixed
 
+- The description of the keyboard shortcut action was not translatable.
 - The test suite no longer depends on the session language: it failed on a
   German or Portuguese machine with the catalogues compiled.
 
