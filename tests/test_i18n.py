@@ -52,7 +52,9 @@ class TestFallback:
         try:
             assert i18n._("Buttons") == "Buttons"
         finally:
-            monkeypatch.delenv("LOGITUNE_LANG", raising=False)
+            # Devolve o idioma que a suíte fixou (conftest.py), não o da
+            # sessão: apagar a variável deixava os testes seguintes traduzidos.
+            monkeypatch.undo()
             i18n.reload_language()
 
 
