@@ -95,6 +95,46 @@ measured rather than guessed; see [Gestures](#gestures-optional).
 
 ## Install
 
+### Quick install (Ubuntu, Debian and derivatives)
+
+One command installs everything, and running it again updates:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/db0x/logi-tune-linux/main/install.sh)
+```
+
+> **No curl?** Ubuntu 24.04 and later no longer ship it: `sudo apt install curl`.
+
+The script checks for the tools it needs to build the package (git, gettext,
+`glib-compile-schemas`, python3-venv) and offers to install the missing ones.
+It clones the repository to `~/.local/share/logi-tune-linux`, builds a `.deb`
+from it and installs that with apt, which brings the program's own
+dependencies, the udev rule, the service unit, the menu entry and the GNOME
+Shell extension. Then it starts the service and, on GNOME, enables the
+extension. It offers to remove an earlier pipx install, which would otherwise
+keep running instead of the package. The build output goes to
+`~/.cache/logi-tune-linux-install.log`.
+
+After the first install, two things are left that no script can do for you:
+unplug the receiver and plug it back in, so the udev rule applies, and log
+out and back in, for `/dev/uinput` access and the GNOME extension. Then:
+
+```bash
+logitune doctor
+```
+
+To remove it, with a question before deleting the source or your settings:
+
+```bash
+~/.local/share/logi-tune-linux/install.sh --uninstall
+```
+
+To try a branch instead of `main`, set `LOGITUNE_REF`:
+
+```bash
+LOGITUNE_REF=some-branch bash <(curl -fsSL https://raw.githubusercontent.com/db0x/logi-tune-linux/main/install.sh)
+```
+
 ### From the .deb (Ubuntu, Debian and derivatives)
 
 Download the package from the
@@ -189,6 +229,9 @@ for whatever is missing.
 > new shell.
 
 ### Updating
+
+With the quick install, run the same command again: it pulls the latest
+source, rebuilds the package and restarts the service.
 
 From the .deb, download the newer package and install it the same way — apt
 replaces the installed version:

@@ -12,6 +12,10 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Added
 
+- **One-command install** for Ubuntu and Debian:
+  `bash <(curl -fsSL …/install.sh)` clones the repository, builds the `.deb`,
+  installs it with apt, starts the service and enables the GNOME extension.
+  Re-running it updates; `--uninstall` removes it.
 - **German translation** (`po/de.po`). Used automatically in a German
   session, or with `LOGITUNE_LANG=de`.
 - **Per-application profiles on Wayland (GNOME).** A small GNOME Shell
