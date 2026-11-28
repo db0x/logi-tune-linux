@@ -619,11 +619,16 @@ class LogituneWindow(Adw.ApplicationWindow):
         adicionar.connect("clicked", lambda _b: self._add_profile())
         self._profile_bar.append(adicionar)
 
-        if self._profile_index is not None:
-            remover = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Remove this profile"))
-            remover.add_css_class("flat")
-            remover.connect("clicked", lambda _b: self._remove_profile())
-            self._profile_bar.append(remover)
+        # Criado sempre e só escondido no Global. Trocar de aba não remonta a
+        # barra, então um botão criado só quando já havia perfil escolhido
+        # faltava ao abrir um perfil a partir do Global — e sobrava ao voltar.
+        self._remove_button = Gtk.Button(
+            icon_name="user-trash-symbolic", tooltip_text=_("Remove this profile")
+        )
+        self._remove_button.add_css_class("flat")
+        self._remove_button.connect("clicked", lambda _b: self._remove_profile())
+        self._remove_button.set_visible(self._profile_index is not None)
+        self._profile_bar.append(self._remove_button)
 
         self._profile_bar.set_visible(True)
 
@@ -631,6 +636,7 @@ class LogituneWindow(Adw.ApplicationWindow):
         if not botao.get_active() or self._profile_index == indice:
             return
         self._profile_index = indice
+        self._remove_button.set_visible(indice is not None)
         self._refresh_group_scopes()
         self._refresh_setting_rows()
         self._refresh_all_button_rows()
