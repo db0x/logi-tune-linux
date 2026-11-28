@@ -32,6 +32,8 @@ import Gio from 'gi://Gio'
 import GLib from 'gi://GLib'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
+import Shell from 'gi://Shell'
+import Clutter from 'gi://Clutter'
 
 import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js'
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
@@ -81,29 +83,71 @@ function findGui() {
   return GLib.file_test(local, GLib.FileTest.IS_EXECUTABLE) ? local : null
 }
 
-// Only the icon sits in the panel; the profile's name is in the menu, so a
-// long name does not eat the top bar. Clicking the name opens the window on
-// that profile.
+// Only the mouse icon sits in the panel, so a long profile name does not eat
+// the top bar. Hovering it shows which profile is on and for which app; the
+// menu has one entry, which opens the window on that profile.
+//
+// The shell has no tooltips for panel buttons, so this draws its own, styled
+// like the labels the dash shows over app icons (dash-label).
 const ProfileIndicator = GObject.registerClass(
 class ProfileIndicator extends PanelMenu.Button {
   _init() {
     super._init(0.0, _('Logi Tune Linux profile'))
     this.add_child(new St.Icon({ icon_name: 'input-mouse-symbolic', style_class: 'system-status-icon' }))
 
-    this._title = new PopupMenu.PopupMenuItem(_('Active profile'), { reactive: false })
-    this._title.label.add_style_class_name('popup-subtitle-menu-item')
-    this.menu.addMenuItem(this._title)
+    const item = new PopupMenu.PopupImageMenuItem(_('Open settings'), 'preferences-system-symbolic')
+    item.connect('activate', () => this._openWindow())
+    this.menu.addMenuItem(item)
 
-    this._item = new PopupMenu.PopupImageMenuItem('', 'preferences-system-symbolic')
-    this._item.connect('activate', () => this._openWindow())
-    this.menu.addMenuItem(this._item)
+    this._appIcon = new St.Icon({ icon_size: 24 })
+    this._tipLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
+    this._tooltip = new St.BoxLayout({ style_class: 'dash-label logitune-tooltip', visible: false })
+    this._tooltip.add_child(this._appIcon)
+    this._tooltip.add_child(this._tipLabel)
+    Main.layoutManager.addTopChrome(this._tooltip, { affectsInputRegion: false })
+
+    this.connect('notify::hover', () => this._syncTooltip())
+    this.connect('notify::visible', () => this._syncTooltip())
+    this.menu.connect('open-state-changed', () => this._syncTooltip())
+    this.connect('destroy', () => {
+      Main.layoutManager.removeChrome(this._tooltip)
+      this._tooltip.destroy()
+    })
 
     this._profile = ''
   }
 
-  setProfile(name) {
+  // gicon: the icon of the app the profile is for, or null when unknown.
+  setProfile(name, gicon) {
     this._profile = name
-    this._item.label.text = name
+    this.accessible_name = name
+    this._tipLabel.text = name
+    if (gicon)
+      this._appIcon.gicon = gicon
+    else
+      this._appIcon.icon_name = 'application-x-executable-symbolic'
+    this._syncTooltip()
+  }
+
+  _syncTooltip() {
+    const show = this.hover && !this.menu.isOpen && this._profile !== '' && this.visible
+    if (!show) {
+      this._tooltip.hide()
+      return
+    }
+    this._tooltip.opacity = 0
+    this._tooltip.show()
+
+    // Centred under the icon, kept on the monitor the panel is on.
+    const [x, y] = this.get_transformed_position()
+    const [w, h] = this.get_transformed_size()
+    const [, tipWidth] = this._tooltip.get_preferred_width(-1)
+    const monitor = Main.layoutManager.findMonitorForActor(this)
+    let tipX = Math.round(x + w / 2 - tipWidth / 2)
+    if (monitor)
+      tipX = Math.max(monitor.x, Math.min(tipX, monitor.x + monitor.width - tipWidth))
+    this._tooltip.set_position(tipX, Math.round(y + h + 4))
+    this._tooltip.ease({ opacity: 255, duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD })
   }
 
   _openWindow() {
@@ -128,6 +172,7 @@ export default class LogiTuneExtension extends Extension {
     this.initTranslations()
     this._settings = this.getSettings()
     this._profile = ''
+    this._appGicon = null
     this._daemonWatch = null
     this._daemonOwner = null
 
@@ -179,6 +224,11 @@ export default class LogiTuneExtension extends Extension {
   ShowProfileAsync([name], invocation) {
     this._watchDaemon(invocation.get_sender())
     this._profile = name
+    // The daemon announces a profile because a matching window just came to
+    // the front, so the focused window's app is the one the profile is for.
+    const window = global.display.focus_window
+    const app = name && window ? Shell.WindowTracker.get_default().get_window_app(window) : null
+    this._appGicon = app?.get_icon() ?? null
     this._updateIndicator()
     invocation.return_value(null)
   }
@@ -199,7 +249,7 @@ export default class LogiTuneExtension extends Extension {
   _updateIndicator() {
     if (!this._indicator)
       return
-    this._indicator.setProfile(this._profile)
+    this._indicator.setProfile(this._profile, this._appGicon ?? null)
     this._indicator.visible =
       this._profile !== '' && this._settings.get_boolean('show-profile-indicator')
   }
@@ -215,6 +265,7 @@ export default class LogiTuneExtension extends Extension {
         // The daemon exited: nothing applies the profile any more.
         this._unwatchDaemon()
         this._profile = ''
+        this._appGicon = null
         this._updateIndicator()
       })
   }

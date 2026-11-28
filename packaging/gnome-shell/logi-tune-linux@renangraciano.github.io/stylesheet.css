@@ -1,0 +1,5 @@
+/* The tooltip over the panel icon borrows the dash-label look; this only
+   spaces the app icon from the profile name. */
+.logitune-tooltip {
+  spacing: 8px;
+}

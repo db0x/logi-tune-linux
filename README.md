@@ -415,7 +415,8 @@ default profile and says so in the journal.
 
 **The top bar shows which profile is on.** While an application profile
 overrides the defaults, a mouse icon appears in the top bar; with the default
-profile, nothing does. Its menu names the profile, and clicking the name opens
+profile, nothing does. Hovering the icon shows the profile's name with the
+icon of the app it is for, and its menu's one entry, *Open settings*, opens
 the Logi Tune Linux window on that profile (`logitune-gui --profile NAME` does
 the same from a terminal; an open window switches tabs instead of a second one
 starting). The daemon tells the extension
