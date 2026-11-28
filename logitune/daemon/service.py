@@ -121,6 +121,8 @@ class Daemon:
         self._diverted: list[int] = []
         #: Botões que disparam no clique, sem gesto: CID para ação.
         self._actions: dict[int, ResolvedAction] = {}
+        #: Ações que duram (segurar uma tecla), pelo botão que as segura.
+        self._held: dict[int, ResolvedAction] = {}
         #: Botões com gestos: CID para gesto para ação.
         self._gestures: dict[int, dict[Gesture, ResolvedAction]] = {}
         #: O que a roda do polegar faz no perfil ativo.
@@ -235,6 +237,9 @@ class Daemon:
 
     def _setup_actions(self, settings: Settings) -> None:
         """Desvia os botões que têm ação e libera os que não têm mais."""
+        # Trocar de perfil com o botão ainda em baixo deixaria a tecla presa:
+        # o "soltou" chegaria para o vínculo novo, não para o que a segurou.
+        self._release_held()
         if self.device.controls is None:
             return
 
@@ -361,11 +366,28 @@ class Daemon:
         for _ in range(min(abs(detents), 8)):
             self._run(acao)
 
+    def _release_held(self) -> None:
+        """Solta tudo o que algum botão estava segurando."""
+        for cid in list(self._held):
+            self._release(cid)
+
+    def _release(self, cid: int) -> None:
+        action = self._held.pop(cid, None)
+        if action is None:
+            return
+        try:
+            action.release(self.device, power=self._power)
+        except ActionError as exc:
+            logger.error("não consegui soltar %s: %s", action.spec.id, exc)
+        except Exception:  # noqa: BLE001 - como em _run
+            logger.exception("erro inesperado ao soltar %s", action.spec.id)
+
     def restore(self) -> None:
         """Devolve os botões desviados ao comportamento normal.
 
         Sem isso, um botão desviado continuaria mudo depois que o daemon saísse.
         """
+        self._release_held()
         if self.device.controls is None:
             return
         for cid in self._diverted:
@@ -441,16 +463,30 @@ class Daemon:
     def _fire(self, cid: int, action: ResolvedAction) -> None:
         """Executa a ação de um botão de clique."""
         logger.info("botão 0x%04X → %s", cid, action.label)
-        self._run(action)
+        self._run(action, held_by=cid)
 
-    def _run(self, action: ResolvedAction) -> None:
-        """Executa uma ação sem deixar que ela derrube o daemon."""
+    def _run(self, action: ResolvedAction, held_by: int | None = None) -> None:
+        """Executa uma ação sem deixar que ela derrube o daemon.
+
+        Uma ação que dura fica segura pelo botão ``held_by`` até ele ser solto.
+        Sem botão para esperar — um gesto, um giro da roda — ela é solta na
+        hora, e segurar vira um toque.
+        """
         try:
             action.run(self.device, power=self._power)
         except ActionError as exc:
             logger.error("a ação %s falhou: %s", action.spec.id, exc)
+            return
         except Exception:  # noqa: BLE001 - um backend novo não pode matar o laço
             logger.exception("erro inesperado na ação %s", action.spec.id)
+            return
+        if not action.holds:
+            return
+        chave = held_by if held_by is not None else -1
+        self._release(chave)  # um botão não segura duas vezes
+        self._held[chave] = action
+        if held_by is None:
+            self._release(chave)
 
     def _handle_device_event(self) -> None:
         """Processa tudo que o dispositivo enfileirou desde a última acordada.
@@ -494,6 +530,7 @@ class Daemon:
             for cid in event.just_released:
                 if cid in self._gestures:
                     self._dispatch_gestures(self._recognizer.release(cid))
+                self._release(cid)
 
         logger.debug("limite de relatórios por ciclo atingido")
 

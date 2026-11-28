@@ -248,9 +248,22 @@ def _specs() -> list[ActionSpec]:
             id="key.shortcut",
             label=_("Keyboard shortcut"),
             category=Category.PERSONALIZADO,
-            description='Envia qualquer combinação, escrita como "ctrl+shift+t"',
+            description=_("Presses a key or a combination once, like Ctrl+Shift+T"),
             parameters=(Parameter("keys", _("Shortcut"), kind="shortcut"),),
             run=lambda context: keys.tap(context.require("keys")),
+            probe=keys.availability,
+        ),
+        ActionSpec(
+            id="key.hold",
+            label=_("Hold a key"),
+            category=Category.PERSONALIZADO,
+            description=_(
+                "Holds a key or a combination down for as long as the mouse "
+                "button is held — the Alt that shows items in a game"
+            ),
+            parameters=(Parameter("keys", _("Key"), kind="shortcut"),),
+            run=lambda context: keys.hold(context.require("keys")),
+            release=lambda context: keys.let_go(context.require("keys")),
             probe=keys.availability,
         ),
         ActionSpec(

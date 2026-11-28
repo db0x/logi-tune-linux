@@ -457,7 +457,9 @@ and put the reported name into `wm_class`.
 Button actions work inside Wayland apps and games as well: key presses are
 synthesised through `/dev/uinput`, below the compositor, so a button bound to
 `key.shortcut` with `"keys": "1"` presses 1 in a game exactly like the
-keyboard would.
+keyboard would. For a key the game wants held, such as the Alt that shows
+items on the ground, use `key.hold`: the key stays down for as long as the
+mouse button does.
 
 What the extension does not do:
 
@@ -481,6 +483,7 @@ and why. Bind by id, and pass parameters when an action needs them:
 "bindings": {
   "0x0053": "browser.back",
   "0x0056": { "action": "key.shortcut", "keys": "ctrl+shift+t" },
+  "0x0052": { "action": "key.hold", "keys": "alt" },
   "0x00C4": { "action": "app.launch", "app": "org.gnome.Calculator.desktop" }
 }
 ```
@@ -489,6 +492,19 @@ The app writes the desktop id for you — the parameter opens the list of
 installed applications rather than asking you to know one. Written by hand it
 also accepts the command name (`gnome-calculator`) or the visible name
 (`Calculator`).
+
+Keys work the same way: in the app you press **Record** and then the key or
+combination, instead of typing its name. Pressing Alt alone and letting go
+records `alt`; Esc on its own cancels. What is recorded is the physical key,
+which is also what the daemon sends, so the keyboard layout does not matter.
+While recording, the window asks GNOME to hold back its own shortcuts so that
+Super combinations can be recorded too; GNOME asks for permission the first
+time.
+
+There are two key actions. `key.shortcut` presses the key or combination once
+when the button is clicked. `key.hold` holds it down for as long as the button
+is: a game's Alt, a held Shift. A held key is let go when the button comes up,
+when the profile changes and when the daemon stops, so it cannot get stuck.
 
 Each action runs through whichever backend fits it, and the difference matters:
 

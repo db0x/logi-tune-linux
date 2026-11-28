@@ -155,6 +155,9 @@ class ActionSpec:
     shortcut: str = ""
     #: Pergunta ao backend se a ação roda aqui. Sem sondagem, presume-se que sim.
     probe: Callable[[], Availability] | None = None
+    #: Para ações que duram enquanto o botão estiver pressionado (segurar uma
+    #: tecla): roda ao soltar o botão. Sem ela, a ação é um toque só.
+    release: Callable[[ActionContext], None] | None = None
 
     def available(self) -> Availability:
         if self.probe is None:

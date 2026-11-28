@@ -25,6 +25,7 @@ from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from logitune.actions import Binding, default_registry  # noqa: E402
 from logitune.ui.app_picker import AppPicker  # noqa: E402
+from logitune.ui.shortcut_recorder import ShortcutRow, recording_available  # noqa: E402
 from logitune.actions.spec import ActionSpec  # noqa: E402
 from logitune.i18n import _  # noqa: E402
 
@@ -222,6 +223,8 @@ class ActionPicker(Adw.Dialog):
         for parametro in spec.parameters:
             if parametro.kind == "app":
                 row = _EscolhaDeAplicativo(parametro.label, dialogo)
+            elif parametro.kind == "shortcut" and recording_available():
+                row = ShortcutRow(parametro.label, dialogo)
             else:
                 row = Adw.EntryRow(title=parametro.label)
             valor = anterior.get(parametro.name, parametro.default)
@@ -246,6 +249,11 @@ class ActionPicker(Adw.Dialog):
             self._finish(Binding(action=spec.id, params=params))
 
         confirmar.connect("clicked", aplicar)
+        # Enter num campo de texto confirma. Antes só o botão gravava, e quem
+        # digitava, apertava Enter e fechava o diálogo perdia o que escreveu.
+        for row in campos.values():
+            if isinstance(row, Adw.EntryRow):
+                row.connect("entry-activated", aplicar)
 
         caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         caixa.append(group)
