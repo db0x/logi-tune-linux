@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: logi-tune-linux 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/renangraciano/logi-tune-linux/"
 "issues\n"
-"POT-Creation-Date: 2026-11-28 11:26+0100\n"
+"POT-Creation-Date: 2026-11-28 11:56+0100\n"
 "PO-Revision-Date: 2026-11-28 11:26+0100\n"
 "Last-Translator: Thomas Schwerdt\n"
 "Language-Team: Deutsch\n"
@@ -520,7 +520,7 @@ msgstr "an"
 msgid "off"
 msgstr "aus"
 
-#: logitune/cli.py:202 logitune/cli.py:209 logitune/cli.py:801
+#: logitune/cli.py:202 logitune/cli.py:209 logitune/cli.py:825
 msgid "This device has no thumb wheel."
 msgstr "Dieses Gerät hat kein Daumenrad."
 
@@ -532,7 +532,7 @@ msgstr "Daumenrad: {}"
 msgid "diverted (will not scroll)"
 msgstr "umgeleitet (scrollt nicht)"
 
-#: logitune/cli.py:216 logitune/cli.py:577
+#: logitune/cli.py:216 logitune/cli.py:601
 msgid "scrolling normally"
 msgstr "scrollt normal"
 
@@ -548,7 +548,7 @@ msgstr "Daumenrad: {}"
 msgid ", diverted (will not scroll)"
 msgstr ", umgeleitet (scrollt nicht)"
 
-#: logitune/cli.py:240 logitune/cli.py:283 logitune/cli.py:781
+#: logitune/cli.py:240 logitune/cli.py:283 logitune/cli.py:805
 msgid "This device exposes no reprogrammable buttons."
 msgstr "Dieses Gerät bietet keine programmierbaren Tasten."
 
@@ -707,35 +707,55 @@ msgstr "ohne root beschreibbar"
 msgid "not permitted — install the udev rule and log out and back in"
 msgstr "nicht erlaubt – udev-Regel installieren und neu anmelden"
 
-#: logitune/cli.py:525 logitune/cli.py:624
+#: logitune/cli.py:527 logitune/cli.py:648
 msgid "unknown"
 msgstr "unbekannt"
 
-#: logitune/cli.py:529
+#: logitune/cli.py:534
 msgid "graphical session"
 msgstr "grafische Sitzung"
 
-#: logitune/cli.py:531
+#: logitune/cli.py:537
 msgid " — per-application profiles are disabled"
 msgstr " – Profile pro Anwendung sind deaktiviert"
 
-#: logitune/cli.py:540
+#: logitune/cli.py:547
+msgid "active (per-application profiles)"
+msgstr "aktiv (Profile pro Anwendung)"
+
+#: logitune/cli.py:549
+msgid "could not ask the session bus"
+msgstr "Sitzungsbus nicht erreichbar"
+
+#: logitune/cli.py:552
+msgid ""
+"not active — run 'gnome-extensions enable {}'; if it is not found, log out "
+"and back in first"
+msgstr ""
+"nicht aktiv – 'gnome-extensions enable {}' ausführen; wird sie nicht "
+"gefunden, vorher ab- und wieder anmelden"
+
+#: logitune/cli.py:555
+msgid "GNOME Shell extension"
+msgstr "GNOME-Shell-Erweiterung"
+
+#: logitune/cli.py:564
 msgid "available (per-application profiles)"
 msgstr "verfügbar (Profile pro Anwendung)"
 
-#: logitune/cli.py:542
+#: logitune/cli.py:566
 msgid "missing — sudo apt install python3-xlib"
 msgstr "fehlt – sudo apt install python3-xlib"
 
-#: logitune/cli.py:553 logitune/cli.py:555
+#: logitune/cli.py:577 logitune/cli.py:579
 msgid "configuration"
 msgstr "Konfiguration"
 
-#: logitune/cli.py:579
+#: logitune/cli.py:603
 msgid "diverted, driving its configured action"
 msgstr "umgeleitet, führt die eingestellte Aktion aus"
 
-#: logitune/cli.py:583
+#: logitune/cli.py:607
 msgid ""
 "diverted with nothing reading it — will not scroll; fix with 'logitune "
 "scroll --no-thumb-divert'"
@@ -743,15 +763,15 @@ msgstr ""
 "umgeleitet, aber nichts liest es aus – scrollt nicht; beheben mit 'logitune "
 "scroll --no-thumb-divert'"
 
-#: logitune/cli.py:588
+#: logitune/cli.py:612
 msgid "thumb wheel"
 msgstr "Daumenrad"
 
-#: logitune/cli.py:605
+#: logitune/cli.py:629
 msgid "installation"
 msgstr "Installation"
 
-#: logitune/cli.py:607
+#: logitune/cli.py:631
 msgid ""
 "two copies installed ({}); {} is the one that runs. Remove the other with "
 "'pipx uninstall logi-tune-linux' or 'sudo apt remove logi-tune-linux'"
@@ -760,39 +780,39 @@ msgstr ""
 "andere mit 'pipx uninstall logi-tune-linux' oder 'sudo apt remove logi-tune-"
 "linux'"
 
-#: logitune/cli.py:624
+#: logitune/cli.py:648
 msgid "daemon"
 msgstr "Daemon"
 
-#: logitune/cli.py:631
+#: logitune/cli.py:655
 msgid "logi-tune-linux diagnosis"
 msgstr "logi-tune-linux-Diagnose"
 
-#: logitune/cli.py:642
+#: logitune/cli.py:666
 msgid "{} item(s) need attention."
 msgstr "{} Punkt(e) benötigen Aufmerksamkeit."
 
-#: logitune/cli.py:644
+#: logitune/cli.py:668
 msgid "All set."
 msgstr "Alles in Ordnung."
 
-#: logitune/cli.py:651
+#: logitune/cli.py:675
 msgid "This device has no haptic motor."
 msgstr "Dieses Gerät hat keinen Haptikmotor."
 
-#: logitune/cli.py:662
+#: logitune/cli.py:686
 msgid "  pattern {}…"
 msgstr "  Muster {} …"
 
-#: logitune/cli.py:665
+#: logitune/cli.py:689
 msgid "Played all 15 patterns."
 msgstr "Alle 15 Muster abgespielt."
 
-#: logitune/cli.py:669
+#: logitune/cli.py:693
 msgid "capabilities (raw bytes): {}"
 msgstr "Fähigkeiten (Rohbytes): {}"
 
-#: logitune/cli.py:673
+#: logitune/cli.py:697
 msgid ""
 "available patterns: {}–{} · 'logitune haptic <n>' plays one, 'logitune "
 "haptic --all' plays them all"
@@ -800,35 +820,35 @@ msgstr ""
 "verfügbare Muster: {}–{} · 'logitune haptic <n>' spielt eines ab, 'logitune "
 "haptic --all' spielt alle ab"
 
-#: logitune/cli.py:686
+#: logitune/cli.py:710
 msgid "Played pattern {}."
 msgstr "Muster {} abgespielt."
 
-#: logitune/cli.py:738
+#: logitune/cli.py:762
 msgid "min {}  median {}  max {}"
 msgstr "min {}  Median {}  max {}"
 
-#: logitune/cli.py:746
+#: logitune/cli.py:770
 msgid "Calibration"
 msgstr "Kalibrierung"
 
-#: logitune/cli.py:749
+#: logitune/cli.py:773
 msgid "  {} — {} press(es)"
 msgstr "  {} – {} Druck/Drücke"
 
-#: logitune/cli.py:750
+#: logitune/cli.py:774
 msgid "    duration     {} ms"
 msgstr "    Dauer        {} ms"
 
-#: logitune/cli.py:751
+#: logitune/cli.py:775
 msgid "    movement     {} units"
 msgstr "    Bewegung     {} Einheiten"
 
-#: logitune/cli.py:753
+#: logitune/cli.py:777
 msgid "    samples      {} per press"
 msgstr "    Messwerte    {} pro Druck"
 
-#: logitune/cli.py:766
+#: logitune/cli.py:790
 msgid ""
 "Suggestion: a still click of yours moved at most {:.0f} units. A comfortable "
 "threshold sits above that."
@@ -836,23 +856,23 @@ msgstr ""
 "Vorschlag: Ein ruhiger Klick von Ihnen hat sich höchstens {:.0f} Einheiten "
 "bewegt. Eine angenehme Schwelle liegt darüber."
 
-#: logitune/cli.py:789
+#: logitune/cli.py:813
 msgid "Warning: the device has no control 0x{:04X}."
 msgstr "Warnung: Das Gerät hat kein Bedienelement 0x{:04X}."
 
-#: logitune/cli.py:807
+#: logitune/cli.py:831
 msgid "Thumb wheel diverted: turn it to see the events."
 msgstr "Daumenrad umgeleitet: drehen Sie es, um die Ereignisse zu sehen."
 
-#: logitune/cli.py:818 logitune/cli.py:837
+#: logitune/cli.py:842 logitune/cli.py:861
 msgid "none"
 msgstr "keine"
 
-#: logitune/cli.py:819
+#: logitune/cli.py:843
 msgid "Listening (passive). Already diverted: {}"
 msgstr "Lausche (passiv). Bereits umgeleitet: {}"
 
-#: logitune/cli.py:824
+#: logitune/cli.py:848
 msgid ""
 "No button is diverted, so nothing will be reported. Run without --passive to "
 "divert temporarily."
@@ -860,69 +880,69 @@ msgstr ""
 "Keine Taste ist umgeleitet, daher wird nichts gemeldet. Ohne --passive "
 "ausführen, um vorübergehend umzuleiten."
 
-#: logitune/cli.py:838
+#: logitune/cli.py:862
 msgid "Listening for events. Diverted buttons: {}"
 msgstr "Lausche auf Ereignisse. Umgeleitete Tasten: {}"
 
-#: logitune/cli.py:842
+#: logitune/cli.py:866
 msgid "Raw movement on: hold a button and drag to measure."
 msgstr ""
 "Rohbewegung aktiv: Halten Sie eine Taste gedrückt und ziehen Sie, um zu "
 "messen."
 
-#: logitune/cli.py:846
+#: logitune/cli.py:870
 msgid "Press the buttons on the mouse. Ctrl+C exits."
 msgstr "Drücken Sie die Tasten der Maus. Strg+C beendet."
 
-#: logitune/cli.py:914
+#: logitune/cli.py:938
 msgid "Warning: 0x{:04X} stayed diverted: {}"
 msgstr "Warnung: 0x{:04X} blieb umgeleitet: {}"
 
-#: logitune/cli.py:920
+#: logitune/cli.py:944
 msgid "Warning: the thumb wheel stayed diverted: {}"
 msgstr "Warnung: Das Daumenrad blieb umgeleitet: {}"
 
-#: logitune/cli.py:924
+#: logitune/cli.py:948
 msgid "Thumb wheel restored."
 msgstr "Daumenrad wiederhergestellt."
 
-#: logitune/cli.py:926
+#: logitune/cli.py:950
 msgid "Buttons restored."
 msgstr "Tasten wiederhergestellt."
 
-#: logitune/cli.py:941
+#: logitune/cli.py:965
 msgid "parameter without a value: {!r} (use key=value)"
 msgstr "Parameter ohne Wert: {!r} (Schlüssel=Wert verwenden)"
 
-#: logitune/cli.py:973
+#: logitune/cli.py:997
 msgid "Did you mean: {}?"
 msgstr "Meinten Sie: {}?"
 
-#: logitune/cli.py:983
+#: logitune/cli.py:1007
 msgid "The action failed: {}"
 msgstr "Die Aktion ist fehlgeschlagen: {}"
 
-#: logitune/cli.py:985
+#: logitune/cli.py:1009
 msgid "Ran {}."
 msgstr "{} ausgeführt."
 
-#: logitune/cli.py:991
+#: logitune/cli.py:1015
 msgid "No action matches {!r}."
 msgstr "Keine Aktion passt zu {!r}."
 
-#: logitune/cli.py:1024
+#: logitune/cli.py:1048
 msgid "{} actions"
 msgstr "{} Aktionen"
 
-#: logitune/cli.py:1026
+#: logitune/cli.py:1050
 msgid ", {} unavailable in this session"
 msgstr ", {} in dieser Sitzung nicht verfügbar"
 
-#: logitune/cli.py:1027
+#: logitune/cli.py:1051
 msgid "  ·  ★ recommended"
 msgstr "  ·  ★ empfohlen"
 
-#: logitune/cli.py:1031
+#: logitune/cli.py:1055
 msgid ""
 "Assign with \"bindings\" in ~/.config/logitune/config.json; try one with "
 "'logitune actions --run <id>'."
@@ -930,188 +950,188 @@ msgstr ""
 "Zuweisen über \"bindings\" in ~/.config/logitune/config.json; eine "
 "ausprobieren mit 'logitune actions --run <id>'."
 
-#: logitune/cli.py:1043
+#: logitune/cli.py:1067
 msgid "{} features on {}"
 msgstr "{} Features auf {}"
 
-#: logitune/cli.py:1057
+#: logitune/cli.py:1081
 msgid "Customise Logitech mice on Linux."
 msgstr "Logitech-Mäuse unter Linux anpassen."
 
-#: logitune/cli.py:1059
+#: logitune/cli.py:1083
 msgid "filter the device by name"
 msgstr "Gerät nach Namen filtern"
 
-#: logitune/cli.py:1060
+#: logitune/cli.py:1084
 msgid "show HID++ traffic"
 msgstr "HID++-Verkehr anzeigen"
 
-#: logitune/cli.py:1063
+#: logitune/cli.py:1087
 msgid "device summary (default)"
 msgstr "Geräteübersicht (Standard)"
 
-#: logitune/cli.py:1065
+#: logitune/cli.py:1089
 msgid "read or set the sensitivity"
 msgstr "Empfindlichkeit lesen oder setzen"
 
-#: logitune/cli.py:1066
+#: logitune/cli.py:1090
 msgid "desired DPI"
 msgstr "gewünschte DPI"
 
-#: logitune/cli.py:1069
+#: logitune/cli.py:1093
 msgid "switch point between ratchet and freewheel"
 msgstr "Umschaltpunkt zwischen Raster und Freilauf"
 
-#: logitune/cli.py:1070
+#: logitune/cli.py:1094
 msgid "threshold (1–255)"
 msgstr "Schwelle (1–255)"
 
-#: logitune/cli.py:1071
+#: logitune/cli.py:1095
 msgid "force a wheel mode"
 msgstr "einen Radmodus erzwingen"
 
-#: logitune/cli.py:1074
+#: logitune/cli.py:1098
 msgid "scroll direction and resolution"
 msgstr "Scrollrichtung und -auflösung"
 
-#: logitune/cli.py:1075
+#: logitune/cli.py:1099
 msgid "invert the main wheel"
 msgstr "Mausrad umkehren"
 
-#: logitune/cli.py:1076
+#: logitune/cli.py:1100
 msgid "high-resolution scrolling"
 msgstr "hochauflösendes Scrollen"
 
-#: logitune/cli.py:1078 logitune/ui/window.py:1411
+#: logitune/cli.py:1102 logitune/ui/window.py:1411
 msgid "invert the thumb wheel"
 msgstr "Daumenrad umkehren"
 
-#: logitune/cli.py:1083
+#: logitune/cli.py:1107
 msgid ""
 "divert the thumb wheel to software; --no-thumb-divert gives scrolling back"
 msgstr ""
 "Daumenrad an die Software umleiten; --no-thumb-divert gibt das Scrollen "
 "zurück"
 
-#: logitune/cli.py:1087
+#: logitune/cli.py:1111
 msgid "list the buttons and their mappings"
 msgstr "Tasten und ihre Belegungen auflisten"
 
-#: logitune/cli.py:1091
+#: logitune/cli.py:1115
 msgid "configure a button"
 msgstr "eine Taste konfigurieren"
 
-#: logitune/cli.py:1092
+#: logitune/cli.py:1116
 msgid "CID (0x0053) or name ('back')"
 msgstr "CID (0x0053) oder Name ('back')"
 
-#: logitune/cli.py:1093
+#: logitune/cli.py:1117
 msgid "CID the button should perform"
 msgstr "CID, die die Taste ausführen soll"
 
-#: logitune/cli.py:1094
+#: logitune/cli.py:1118
 msgid "divert to the daemon"
 msgstr "an den Daemon umleiten"
 
-#: logitune/cli.py:1095
+#: logitune/cli.py:1119
 msgid "restore the factory default"
 msgstr "Werkseinstellung wiederherstellen"
 
-#: logitune/cli.py:1098
+#: logitune/cli.py:1122
 msgid "list the paired computers"
 msgstr "gekoppelte Computer auflisten"
 
-#: logitune/cli.py:1100
+#: logitune/cli.py:1124
 msgid "move the mouse to another computer"
 msgstr "Maus zu einem anderen Computer wechseln"
 
-#: logitune/cli.py:1101
+#: logitune/cli.py:1125
 msgid "target channel"
 msgstr "Zielkanal"
 
-#: logitune/cli.py:1104
+#: logitune/cli.py:1128
 msgid "play a vibration pattern (MX Master 4)"
 msgstr "ein Vibrationsmuster abspielen (MX Master 4)"
 
-#: logitune/cli.py:1109
+#: logitune/cli.py:1133
 msgid "pattern to play ({}–{}); without a value, shows the capabilities"
 msgstr ""
 "abzuspielendes Muster ({}–{}); ohne Wert werden die Fähigkeiten angezeigt"
 
-#: logitune/cli.py:1113
+#: logitune/cli.py:1137
 msgid "play every pattern in sequence"
 msgstr "alle Muster nacheinander abspielen"
 
-#: logitune/cli.py:1117
+#: logitune/cli.py:1141
 msgid "play each pattern and ask what it feels like, building a table"
 msgstr ""
 "jedes Muster abspielen und nach dem Gefühl fragen, um eine Tabelle zu "
 "erstellen"
 
-#: logitune/cli.py:1122
+#: logitune/cli.py:1146
 msgid "file to save the catalogue in (use with --catalog)"
 msgstr "Datei, in der der Katalog gespeichert wird (mit --catalog verwenden)"
 
-#: logitune/cli.py:1124
+#: logitune/cli.py:1148
 msgid "pause between patterns, in seconds"
 msgstr "Pause zwischen den Mustern, in Sekunden"
 
-#: logitune/cli.py:1127
+#: logitune/cli.py:1151
 msgid "divert buttons and show the events received"
 msgstr "Tasten umleiten und empfangene Ereignisse anzeigen"
 
-#: logitune/cli.py:1132
+#: logitune/cli.py:1156
 msgid "controls to divert (default: every divertable one)"
 msgstr "umzuleitende Bedienelemente (Standard: alle umleitbaren)"
 
-#: logitune/cli.py:1135
+#: logitune/cli.py:1159
 msgid "stop on its own after N seconds"
 msgstr "nach N Sekunden selbst beenden"
 
-#: logitune/cli.py:1140
+#: logitune/cli.py:1164
 msgid "listen only, without diverting or restoring (coexists with the daemon)"
 msgstr ""
 "nur lauschen, ohne umzuleiten oder wiederherzustellen (verträgt sich mit dem "
 "Daemon)"
 
-#: logitune/cli.py:1145
+#: logitune/cli.py:1169
 msgid "measure movement while a button is held, to calibrate gestures"
 msgstr ""
 "Bewegung messen, während eine Taste gehalten wird, um Gesten zu kalibrieren"
 
-#: logitune/cli.py:1150
+#: logitune/cli.py:1174
 msgid "divert the thumb wheel and show its rotation events"
 msgstr "Daumenrad umleiten und seine Drehereignisse anzeigen"
 
-#: logitune/cli.py:1154
+#: logitune/cli.py:1178
 msgid "list the catalogue of button actions"
 msgstr "Katalog der Tastenaktionen auflisten"
 
-#: logitune/cli.py:1155
+#: logitune/cli.py:1179
 msgid "show only the actions matching the text"
 msgstr "nur Aktionen anzeigen, die zum Text passen"
 
-#: logitune/cli.py:1156
+#: logitune/cli.py:1180
 msgid "run an action to try it"
 msgstr "eine Aktion zum Ausprobieren ausführen"
 
-#: logitune/cli.py:1162
+#: logitune/cli.py:1186
 msgid "action parameter; may repeat"
 msgstr "Aktionsparameter; kann wiederholt werden"
 
-#: logitune/cli.py:1167
+#: logitune/cli.py:1191
 msgid "check permissions, dependencies and the daemon's state"
 msgstr "Berechtigungen, Abhängigkeiten und Daemon-Zustand prüfen"
 
-#: logitune/cli.py:1170
+#: logitune/cli.py:1194
 msgid "dump the HID++ feature table"
 msgstr "HID++-Feature-Tabelle ausgeben"
 
-#: logitune/cli.py:1199
+#: logitune/cli.py:1223
 msgid "Device access error: {}"
 msgstr "Fehler beim Gerätezugriff: {}"
 
-#: logitune/cli.py:1205
+#: logitune/cli.py:1229
 msgid ""
 "No Logitech mouse found.\n"
 "Check that it is switched on and the udev rules are installed."
@@ -1119,11 +1139,11 @@ msgstr ""
 "Keine Logitech-Maus gefunden.\n"
 "Prüfen Sie, ob sie eingeschaltet ist und die udev-Regeln installiert sind."
 
-#: logitune/cli.py:1216
+#: logitune/cli.py:1240
 msgid "No device named {!r}."
 msgstr "Kein Gerät namens {!r}."
 
-#: logitune/cli.py:1223
+#: logitune/cli.py:1247
 msgid "The device refused the operation: {}"
 msgstr "Das Gerät hat den Vorgang abgelehnt: {}"
 
