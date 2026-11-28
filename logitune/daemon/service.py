@@ -368,8 +368,9 @@ class Daemon:
 
     def _release_held(self) -> None:
         """Solta tudo o que algum botão estava segurando."""
-        for cid in list(self._held):
-            self._release(cid)
+        # _release tira o botão de _held, então não dá para iterar sobre ele.
+        while self._held:
+            self._release(next(iter(self._held)))
 
     def _release(self, cid: int) -> None:
         action = self._held.pop(cid, None)

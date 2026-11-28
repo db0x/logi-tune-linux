@@ -101,7 +101,9 @@ class ProfileIndicator extends PanelMenu.Button {
 
     this._appIcon = new St.Icon({ icon_size: 24 })
     this._tipLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
-    this._tooltip = new St.BoxLayout({ style_class: 'dash-label logitune-tooltip', visible: false })
+    // The spacing is set inline: St reads it from CSS, and a stylesheet with
+    // St's own "spacing" property trips web-CSS linters for no gain.
+    this._tooltip = new St.BoxLayout({ style_class: 'dash-label', style: 'spacing: 8px;', visible: false })
     this._tooltip.add_child(this._appIcon)
     this._tooltip.add_child(this._tipLabel)
     Main.layoutManager.addTopChrome(this._tooltip, { affectsInputRegion: false })
