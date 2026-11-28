@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: logi-tune-linux 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 12:57+0100\n"
+"POT-Creation-Date: 2026-11-28 13:05+0100\n"
 "PO-Revision-Date: 2026-09-01 13:00-0300\n"
 "Last-Translator: Renan Graciano de Souza\n"
 "Language-Team: Português do Brasil\n"
@@ -363,7 +363,7 @@ msgstr "arrastar para a esquerda"
 msgid "drag right"
 msgstr "arrastar para a direita"
 
-#: logitune/actions/spec.py:57 logitune/ui/window.py:1203
+#: logitune/actions/spec.py:57 logitune/ui/window.py:1238
 msgid "System"
 msgstr "Sistema"
 
@@ -487,7 +487,7 @@ msgstr "Este dispositivo não tem SmartShift."
 msgid "{} mode, threshold {}"
 msgstr "modo {}, ponto de virada {}"
 
-#: logitune/cli.py:172 logitune/ui/window.py:275
+#: logitune/cli.py:172 logitune/ui/window.py:281
 msgid "factory default: {}"
 msgstr "padrão de fábrica: {}"
 
@@ -995,7 +995,7 @@ msgstr "inverte a roda principal"
 msgid "high-resolution scrolling"
 msgstr "rolagem de alta resolução"
 
-#: logitune/cli.py:1102 logitune/ui/window.py:1411
+#: logitune/cli.py:1102 logitune/ui/window.py:1446
 msgid "invert the thumb wheel"
 msgstr "inverter a roda do polegar"
 
@@ -1269,6 +1269,14 @@ msgstr "Verifique se o python3-gi está instalado."
 msgid "Already has a profile"
 msgstr "Já tem um perfil"
 
+#: logitune/ui/app.py:34
+msgid "Open the window on this profile"
+msgstr "Abre a janela neste perfil"
+
+#: logitune/ui/app.py:35
+msgid "NAME"
+msgstr "NOME"
+
 #: logitune/ui/button_dialog.py:79 logitune/ui/wheel_dialog.py:80
 msgid "in “{}”"
 msgstr "em “{}”"
@@ -1317,7 +1325,7 @@ msgstr "Ação"
 msgid "On click"
 msgstr "Ao clicar"
 
-#: logitune/ui/button_dialog.py:151 logitune/ui/window.py:958
+#: logitune/ui/button_dialog.py:151 logitune/ui/window.py:993
 msgid "Gestures"
 msgstr "Gestos"
 
@@ -1327,7 +1335,7 @@ msgid ""
 msgstr "Segure o botão e arraste. O mouse vibra ao reconhecer a direção."
 
 #: logitune/ui/button_dialog.py:178 logitune/ui/wheel_dialog.py:190
-#: logitune/ui/window.py:676
+#: logitune/ui/window.py:711
 msgid "Remove"
 msgstr "Remover"
 
@@ -1336,8 +1344,8 @@ msgid "No action"
 msgstr "Sem ação"
 
 #: logitune/ui/button_dialog.py:199 logitune/ui/wheel_dialog.py:211
-#: logitune/ui/window.py:713 logitune/ui/window.py:726
-#: logitune/ui/window.py:784
+#: logitune/ui/window.py:748 logitune/ui/window.py:761
+#: logitune/ui/window.py:819
 msgid "Unknown action: {}"
 msgstr "Ação desconhecida: {}"
 
@@ -1370,11 +1378,11 @@ msgid "Switch applications"
 msgstr "Alternar aplicativos"
 
 #: logitune/ui/wheel_dialog.py:60 logitune/ui/wheel_dialog.py:84
-#: logitune/ui/wheel_dialog.py:115 logitune/ui/window.py:1089
+#: logitune/ui/wheel_dialog.py:115 logitune/ui/window.py:1124
 msgid "Thumb wheel"
 msgstr "Roda do polegar"
 
-#: logitune/ui/wheel_dialog.py:127 logitune/ui/window.py:1101
+#: logitune/ui/wheel_dialog.py:127 logitune/ui/window.py:1136
 msgid "What rolling does"
 msgstr "O que girar faz"
 
@@ -1395,11 +1403,11 @@ msgstr "Ações"
 msgid "Each notch of the wheel fires one of these."
 msgstr "Cada passo da roda dispara uma destas."
 
-#: logitune/ui/wheel_dialog.py:150 logitune/ui/window.py:718
+#: logitune/ui/wheel_dialog.py:150 logitune/ui/window.py:753
 msgid "Roll forward"
 msgstr "Girar para a frente"
 
-#: logitune/ui/wheel_dialog.py:158 logitune/ui/window.py:719
+#: logitune/ui/wheel_dialog.py:158 logitune/ui/window.py:754
 msgid "Roll back"
 msgstr "Girar para trás"
 
@@ -1419,23 +1427,23 @@ msgstr ""
 msgid "Choose what one notch of the wheel does in this direction."
 msgstr "Escolha o que um passo da roda faz neste sentido."
 
-#: logitune/ui/window.py:74
+#: logitune/ui/window.py:77
 msgid "Search for devices again"
 msgstr "Procurar dispositivos novamente"
 
-#: logitune/ui/window.py:98
+#: logitune/ui/window.py:101
 msgid "Looking for the mouse…"
 msgstr "Procurando o mouse…"
 
-#: logitune/ui/window.py:99
+#: logitune/ui/window.py:102
 msgid "Checking the connected Logitech devices."
 msgstr "Verificando os dispositivos Logitech conectados."
 
-#: logitune/ui/window.py:108
+#: logitune/ui/window.py:111
 msgid "No Logitech mouse found"
 msgstr "Nenhum mouse Logitech encontrado"
 
-#: logitune/ui/window.py:111
+#: logitune/ui/window.py:114
 msgid ""
 "Switch the mouse on and check that the logi-tune-linux udev rules are "
 "installed."
@@ -1443,43 +1451,43 @@ msgstr ""
 "Ligue o mouse e confira se as regras udev do logi-tune-linux estão "
 "instaladas."
 
-#: logitune/ui/window.py:116
+#: logitune/ui/window.py:119
 msgid "Search again"
 msgstr "Procurar de novo"
 
-#: logitune/ui/window.py:158
+#: logitune/ui/window.py:161
 msgid "The device was found, but reading it failed: {}"
 msgstr "O dispositivo foi encontrado, mas a leitura falhou: {}"
 
-#: logitune/ui/window.py:227
+#: logitune/ui/window.py:233
 msgid "Could not read: {}. Refresh to try again."
 msgstr "Não foi possível ler: {}. Atualize para tentar de novo."
 
-#: logitune/ui/window.py:231
+#: logitune/ui/window.py:237
 msgid "Device"
 msgstr "Dispositivo"
 
-#: logitune/ui/window.py:236
+#: logitune/ui/window.py:242
 msgid "connection: {}"
 msgstr "conexão: {}"
 
-#: logitune/ui/window.py:242
+#: logitune/ui/window.py:248
 msgid "Battery"
 msgstr "Bateria"
 
-#: logitune/ui/window.py:256
+#: logitune/ui/window.py:262
 msgid "Pointer"
 msgstr "Ponteiro"
 
-#: logitune/ui/window.py:257
+#: logitune/ui/window.py:263
 msgid "How many dots per inch the sensor reports."
 msgstr "Quantos pontos por polegada o sensor reporta."
 
-#: logitune/ui/window.py:265
+#: logitune/ui/window.py:271
 msgid "Pointer speed (DPI)"
 msgstr "Velocidade do ponteiro (DPI)"
 
-#: logitune/ui/window.py:269
+#: logitune/ui/window.py:275
 msgid ""
 "How far the pointer travels for the same hand movement. Higher is faster and "
 "less precise. The mouse leaves the factory at {}."
@@ -1487,15 +1495,15 @@ msgstr ""
 "Quanto o ponteiro anda para o mesmo movimento da mão. Mais alto é mais "
 "rápido e menos preciso. O mouse sai de fábrica em {}."
 
-#: logitune/ui/window.py:283
+#: logitune/ui/window.py:289
 msgid "Scrolling"
 msgstr "Rolagem"
 
-#: logitune/ui/window.py:289
+#: logitune/ui/window.py:295
 msgid "Wheel locked (ratchet)"
 msgstr "Roda travada (ratchet)"
 
-#: logitune/ui/window.py:292
+#: logitune/ui/window.py:298
 msgid ""
 "On, the wheel clicks step by step. Off, it spins freely and coasts — good "
 "for long documents."
@@ -1503,15 +1511,15 @@ msgstr ""
 "Ligada, a roda anda de clique em clique. Desligada, ela gira solta e desliza "
 "— bom para documentos longos."
 
-#: logitune/ui/window.py:300
+#: logitune/ui/window.py:306
 msgid "Off, the wheel spins freely"
 msgstr "Desligado, a roda gira livre por inércia"
 
-#: logitune/ui/window.py:306
+#: logitune/ui/window.py:312
 msgid "SmartShift threshold"
 msgstr "Ponto de virada do SmartShift"
 
-#: logitune/ui/window.py:309
+#: logitune/ui/window.py:315
 msgid ""
 "How hard you have to flick the wheel before it unlocks and spins freely. "
 "Lower unlocks sooner. The mouse leaves the factory at {}."
@@ -1519,15 +1527,15 @@ msgstr ""
 "Com que força você precisa girar a roda para ela destravar e sair solta. "
 "Mais baixo destrava antes. O mouse sai de fábrica em {}."
 
-#: logitune/ui/window.py:318
+#: logitune/ui/window.py:324
 msgid "speed that releases the ratchet · default {}"
 msgstr "velocidade que solta o ratchet · padrão {}"
 
-#: logitune/ui/window.py:329
+#: logitune/ui/window.py:335
 msgid "High-resolution scrolling"
 msgstr "Rolagem de alta resolução"
 
-#: logitune/ui/window.py:332
+#: logitune/ui/window.py:338
 msgid ""
 "Scroll pixel by pixel instead of a line at a time. Smoother, and a few older "
 "programs do not follow it."
@@ -1535,46 +1543,46 @@ msgstr ""
 "Rola pixel a pixel em vez de uma linha por vez. Mais suave, e alguns "
 "programas antigos não acompanham."
 
-#: logitune/ui/window.py:340
+#: logitune/ui/window.py:346
 msgid "Smooth, pixel-by-pixel scrolling"
 msgstr "Rolagem suave, pixel a pixel"
 
-#: logitune/ui/window.py:345
+#: logitune/ui/window.py:351
 msgid "Invert wheel direction"
 msgstr "Inverter direção da roda"
 
-#: logitune/ui/window.py:347
+#: logitune/ui/window.py:353
 msgid "Push the wheel away from you to scroll down instead of up."
 msgstr ""
 "Empurre a roda para longe de você para rolar para baixo em vez de para cima."
 
-#: logitune/ui/window.py:358
+#: logitune/ui/window.py:364
 msgid "Invert the thumb wheel"
 msgstr "Inverter roda do polegar"
 
-#: logitune/ui/window.py:360
+#: logitune/ui/window.py:366
 msgid "Roll the thumb wheel forward to scroll left instead of right."
 msgstr ""
 "Gire a roda do polegar para a frente para rolar à esquerda em vez de à "
 "direita."
 
-#: logitune/ui/window.py:366 logitune/ui/window.py:729
+#: logitune/ui/window.py:372 logitune/ui/window.py:764
 msgid "Horizontal scrolling"
 msgstr "Rolagem horizontal"
 
-#: logitune/ui/window.py:387
+#: logitune/ui/window.py:393
 msgid "Buttons"
 msgstr "Botões"
 
-#: logitune/ui/window.py:388
+#: logitune/ui/window.py:394
 msgid "Pick a button to choose what it does."
 msgstr "Escolha um botão para definir o que ele faz."
 
-#: logitune/ui/window.py:409
+#: logitune/ui/window.py:415
 msgid "The service is not running"
 msgstr "O serviço não está ativo"
 
-#: logitune/ui/window.py:412
+#: logitune/ui/window.py:418
 msgid ""
 "Button actions are applied by the daemon. Start it with: systemctl --user "
 "enable --now logitune-daemon"
@@ -1582,88 +1590,92 @@ msgstr ""
 "As ações de botão são aplicadas pelo daemon. Ligue com: systemctl --user "
 "enable --now logitune-daemon"
 
-#: logitune/ui/window.py:491
+#: logitune/ui/window.py:497
 msgid "Follows the “{}” profile."
 msgstr "Segue o perfil “{}”."
 
-#: logitune/ui/window.py:494
+#: logitune/ui/window.py:500
 msgid "Same in every profile."
 msgstr "Igual em todos os perfis."
 
-#: logitune/ui/window.py:546 logitune/ui/window.py:839
+#: logitune/ui/window.py:552 logitune/ui/window.py:874
 msgid "{}  ·  inherited from Global"
 msgstr "{}  ·  herdado do Global"
 
-#: logitune/ui/window.py:548
+#: logitune/ui/window.py:554
 msgid "inherited from Global"
 msgstr "herdado do Global"
 
-#: logitune/ui/window.py:581 logitune/ui/window.py:585
-#: logitune/ui/window.py:601
+#: logitune/ui/window.py:587 logitune/ui/window.py:591
+#: logitune/ui/window.py:607
 msgid "Global"
 msgstr "Global"
 
-#: logitune/ui/window.py:617
+#: logitune/ui/window.py:623
 msgid "Profile for an application"
 msgstr "Perfil para um aplicativo"
 
-#: logitune/ui/window.py:623
+#: logitune/ui/window.py:632
 msgid "Remove this profile"
 msgstr "Remover este perfil"
 
-#: logitune/ui/window.py:657
+#: logitune/ui/window.py:654
+msgid "No profile named “{}”."
+msgstr "Nenhum perfil chamado “{}”."
+
+#: logitune/ui/window.py:692
 msgid "Profile created for {}."
 msgstr "Perfil criado para {}."
 
-#: logitune/ui/window.py:672
+#: logitune/ui/window.py:707
 msgid "Remove the profile {}?"
 msgstr "Remover o perfil {}?"
 
-#: logitune/ui/window.py:673
+#: logitune/ui/window.py:708
 msgid "That application's buttons go back to following Global."
 msgstr "Os botões desse aplicativo voltam a seguir o perfil Global."
 
-#: logitune/ui/window.py:675
+#: logitune/ui/window.py:710
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: logitune/ui/window.py:687
+#: logitune/ui/window.py:722
 msgid "Profile {} removed."
 msgstr "Perfil {} removido."
 
-#: logitune/ui/window.py:761
+#: logitune/ui/window.py:796
 msgid "The thumb wheel scrolls sideways again."
 msgstr "A roda do polegar voltou a rolar para os lados."
 
-#: logitune/ui/window.py:776 logitune/ui/window.py:926
+#: logitune/ui/window.py:811 logitune/ui/window.py:961
 msgid "Button default"
 msgstr "Padrão do botão"
 
-#: logitune/ui/window.py:779
+#: logitune/ui/window.py:814
 msgid "{} gestures: {}"
 msgstr "{} gestos: {}"
 
-#: logitune/ui/window.py:805
+#: logitune/ui/window.py:840
 msgid "Choose what “{}” does. Same button as the marker on the drawing."
 msgstr "Escolha o que “{}” faz. É o mesmo botão do marcador no desenho."
 
-#: logitune/ui/window.py:846
+#: logitune/ui/window.py:881
 msgid "Go back to following Global"
 msgstr "Voltar a seguir o Global"
 
-#: logitune/ui/window.py:848
+#: logitune/ui/window.py:883
 msgid "Back to the button default"
 msgstr "Voltar ao padrão do botão"
 
-#: logitune/ui/window.py:899
+#: logitune/ui/window.py:934
 msgid "{} is back to its default."
 msgstr "{} voltou ao padrão."
 
-#: logitune/ui/window.py:908
+#: logitune/ui/window.py:943
 msgid "Swap buttons with each other"
 msgstr "Trocar botões entre si"
 
-#: logitune/ui/window.py:911
+#: logitune/ui/window.py:946
 msgid ""
 "Written to the mouse itself: works without the service, but only swaps one "
 "button for another button's behaviour."
@@ -1671,7 +1683,7 @@ msgstr ""
 "Gravado no próprio mouse: funciona sem o serviço, mas só troca um botão pelo "
 "comportamento de outro."
 
-#: logitune/ui/window.py:961
+#: logitune/ui/window.py:996
 msgid ""
 "A button can carry up to seven functions: tap, double tap, hold and drag in "
 "four directions. Since nothing on screen shows which direction does what, "
@@ -1681,15 +1693,15 @@ msgstr ""
 "arrastar em quatro direções. Como nada na tela mostra qual direção faz o "
 "quê, mantenha desligado se preferir um botão com uma função só."
 
-#: logitune/ui/window.py:970
+#: logitune/ui/window.py:1005
 msgid "Recognise gestures"
 msgstr "Reconhecer gestos"
 
-#: logitune/ui/window.py:971
+#: logitune/ui/window.py:1006
 msgid "Applies to buttons that have gestures configured"
 msgstr "Vale para os botões que têm gestos configurados"
 
-#: logitune/ui/window.py:976
+#: logitune/ui/window.py:1011
 msgid ""
 "Off, every button fires its action the moment you press it. On, buttons that "
 "have gestures wait for you to release before deciding what you meant."
@@ -1697,15 +1709,15 @@ msgstr ""
 "Desligado, todo botão dispara a ação no instante em que você aperta. Ligado, "
 "os botões com gestos esperam você soltar para decidir o que você quis."
 
-#: logitune/ui/window.py:990
+#: logitune/ui/window.py:1025
 msgid "Hold starts after"
 msgstr "Segurar começa após"
 
-#: logitune/ui/window.py:991
+#: logitune/ui/window.py:1026
 msgid "Below this, a press counts as a tap"
 msgstr "Abaixo disso, uma pressionada conta como toque"
 
-#: logitune/ui/window.py:995
+#: logitune/ui/window.py:1030
 msgid ""
 "In milliseconds. Hold the button longer than this and it counts as a hold "
 "instead of a tap. Raise it if holds fire when you meant to click."
@@ -1713,15 +1725,15 @@ msgstr ""
 "Em milissegundos. Segurar o botão além disso conta como segurar, e não como "
 "toque. Aumente se o segurar disparar quando você quis clicar."
 
-#: logitune/ui/window.py:1004
+#: logitune/ui/window.py:1039
 msgid "Double tap window"
 msgstr "Janela do toque duplo"
 
-#: logitune/ui/window.py:1005
+#: logitune/ui/window.py:1040
 msgid "How long a second tap still counts as a double"
 msgstr "Em quanto tempo um segundo toque ainda conta como duplo"
 
-#: logitune/ui/window.py:1009
+#: logitune/ui/window.py:1044
 msgid ""
 "In milliseconds. Lower it if two separate taps keep being read as one double "
 "tap."
@@ -1729,11 +1741,11 @@ msgstr ""
 "Em milissegundos. Diminua se dois toques separados continuarem virando um "
 "toque duplo."
 
-#: logitune/ui/window.py:1017
+#: logitune/ui/window.py:1052
 msgid "Drag threshold"
 msgstr "Limiar do arrasto"
 
-#: logitune/ui/window.py:1019
+#: logitune/ui/window.py:1054
 msgid ""
 "Sensor units before a press becomes a drag. Raise it if a plain click "
 "sometimes turns into one"
@@ -1741,7 +1753,7 @@ msgstr ""
 "Unidades do sensor até um aperto virar arrasto. Aumente se um clique comum "
 "às vezes virar um"
 
-#: logitune/ui/window.py:1025
+#: logitune/ui/window.py:1060
 msgid ""
 "How far the mouse has to travel while the button is down before it counts as "
 "a drag. An ordinary click already moves the mouse about a hundred units, so "
@@ -1751,11 +1763,11 @@ msgstr ""
 "arrasto. Um clique comum já move o mouse cerca de cem unidades, então "
 "valores abaixo disso disparam sozinhos."
 
-#: logitune/ui/window.py:1040
+#: logitune/ui/window.py:1075
 msgid "No button has gestures"
 msgstr "Nenhum botão com gestos"
 
-#: logitune/ui/window.py:1043
+#: logitune/ui/window.py:1078
 msgid ""
 "Open a button above to set them up; 'logitune actions' lists what can be "
 "assigned."
@@ -1763,15 +1775,15 @@ msgstr ""
 "Configure em ~/.config/logitune/config.json — 'logitune actions' lista o que "
 "dá para atribuir"
 
-#: logitune/ui/window.py:1064
+#: logitune/ui/window.py:1099
 msgid "switch gestures on"
 msgstr "ligar os gestos"
 
-#: logitune/ui/window.py:1064
+#: logitune/ui/window.py:1099
 msgid "switch gestures off"
 msgstr "desligar os gestos"
 
-#: logitune/ui/window.py:1091
+#: logitune/ui/window.py:1126
 msgid ""
 "Rolling it can switch applications, or fire an action for each direction. "
 "The wheel only stops scrolling sideways when you give it something else to "
@@ -1780,7 +1792,7 @@ msgstr ""
 "Girar pode alternar aplicativos, ou disparar uma ação para cada sentido. A "
 "roda só deixa de rolar para os lados quando você dá outra função a ela."
 
-#: logitune/ui/window.py:1107
+#: logitune/ui/window.py:1142
 msgid ""
 "Leave it on sideways scrolling to keep the system behaviour. Anything else "
 "takes the wheel over, and it stops scrolling."
@@ -1788,11 +1800,11 @@ msgstr ""
 "Deixe na rolagem lateral para manter o comportamento do sistema. Qualquer "
 "outra opção toma a roda, e ela para de rolar."
 
-#: logitune/ui/window.py:1117
+#: logitune/ui/window.py:1152
 msgid "Silence haptics below"
 msgstr "Silenciar vibração abaixo de"
 
-#: logitune/ui/window.py:1119
+#: logitune/ui/window.py:1154
 msgid ""
 "Battery percentage under which the motor stops buzzing. Zero keeps it always "
 "on"
@@ -1800,7 +1812,7 @@ msgstr ""
 "Percentual de bateria abaixo do qual o motor para de vibrar. Zero o mantém "
 "sempre ligado"
 
-#: logitune/ui/window.py:1125
+#: logitune/ui/window.py:1160
 msgid ""
 "The motor is the hungriest part after the sensor. Below this battery "
 "percentage the gestures still work, they just stop buzzing."
@@ -1808,11 +1820,11 @@ msgstr ""
 "O motor é a parte que mais consome depois do sensor. Abaixo deste percentual "
 "de bateria os gestos continuam funcionando, só param de vibrar."
 
-#: logitune/ui/window.py:1133
+#: logitune/ui/window.py:1168
 msgid "Confirm after"
 msgstr "Confirmar após"
 
-#: logitune/ui/window.py:1135
+#: logitune/ui/window.py:1170
 msgid ""
 "How long the switcher waits, once the wheel stops, before bringing the "
 "chosen window forward"
@@ -1820,7 +1832,7 @@ msgstr ""
 "Quanto o alternador espera, depois que a roda para, antes de trazer a janela "
 "escolhida para a frente"
 
-#: logitune/ui/window.py:1142
+#: logitune/ui/window.py:1177
 msgid ""
 "In milliseconds, and the same in every profile. Too short and the window "
 "comes forward before you finish choosing; too long and the switcher feels "
@@ -1830,11 +1842,11 @@ msgstr ""
 "antes de você terminar de escolher; longo demais e o alternador parece "
 "travado."
 
-#: logitune/ui/window.py:1158
+#: logitune/ui/window.py:1193
 msgid "Power saving"
 msgstr "Economia de energia"
 
-#: logitune/ui/window.py:1160
+#: logitune/ui/window.py:1195
 msgid ""
 "The haptic motor is the hungriest part after the sensor, and buzzing on "
 "every gesture has a cost."
@@ -1842,7 +1854,7 @@ msgstr ""
 "O motor háptico é a parte que mais consome depois do sensor, e vibrar a cada "
 "gesto tem custo."
 
-#: logitune/ui/window.py:1205
+#: logitune/ui/window.py:1240
 msgid ""
 "Session settings, not the mouse's. They apply to every pointer including the "
 "touchpad, are the same in every profile, and stay after this program is gone."
@@ -1851,15 +1863,15 @@ msgstr ""
 "touchpad, são iguais em todos os perfis e continuam depois que este programa "
 "sair."
 
-#: logitune/ui/window.py:1212
+#: logitune/ui/window.py:1247
 msgid "Left-handed"
 msgstr "Canhoto"
 
-#: logitune/ui/window.py:1213
+#: logitune/ui/window.py:1248
 msgid "Swaps the left and right buttons"
 msgstr "Troca os botões esquerdo e direito"
 
-#: logitune/ui/window.py:1218
+#: logitune/ui/window.py:1253
 msgid ""
 "Changes the whole session, so it affects the touchpad too. Written to GNOME "
 "settings, not to the mouse."
@@ -1867,11 +1879,11 @@ msgstr ""
 "Muda a sessão inteira, então afeta o touchpad também. Vai para os ajustes do "
 "GNOME, não para o mouse."
 
-#: logitune/ui/window.py:1225
+#: logitune/ui/window.py:1260
 msgid "Pointer speed"
 msgstr "Velocidade do ponteiro"
 
-#: logitune/ui/window.py:1228
+#: logitune/ui/window.py:1263
 msgid ""
 "How far the pointer travels, applied by the session. Separate from the DPI "
 "above, which the sensor itself uses"
@@ -1879,7 +1891,7 @@ msgstr ""
 "Quanto o ponteiro anda, aplicado pela sessão. Separado do DPI acima, que é "
 "do próprio sensor"
 
-#: logitune/ui/window.py:1234
+#: logitune/ui/window.py:1269
 msgid ""
 "From -1 (slowest) to 1 (fastest). This is the same slider GNOME Settings "
 "shows; the DPI above is the sensor itself, and the two multiply."
@@ -1887,11 +1899,11 @@ msgstr ""
 "De -1 (mais lento) a 1 (mais rápido). É o mesmo controle que os Ajustes do "
 "GNOME mostram; o DPI acima é o próprio sensor, e os dois se multiplicam."
 
-#: logitune/ui/window.py:1244
+#: logitune/ui/window.py:1279
 msgid "Acceleration"
 msgstr "Aceleração"
 
-#: logitune/ui/window.py:1255
+#: logitune/ui/window.py:1290
 msgid ""
 "Adaptive speeds the pointer up as you move faster. Flat maps movement one to "
 "one, which is what most games expect."
@@ -1899,35 +1911,35 @@ msgstr ""
 "Adaptativa acelera o ponteiro conforme você move mais rápido. Plana mapeia o "
 "movimento um para um, que é o que a maioria dos jogos espera."
 
-#: logitune/ui/window.py:1269
+#: logitune/ui/window.py:1304
 msgid "swap the buttons"
 msgstr "trocar os botões"
 
-#: logitune/ui/window.py:1281
+#: logitune/ui/window.py:1316
 msgid "change the pointer speed"
 msgstr "mudar a velocidade do ponteiro"
 
-#: logitune/ui/window.py:1290
+#: logitune/ui/window.py:1325
 msgid "change the acceleration"
 msgstr "mudar a aceleração"
 
-#: logitune/ui/window.py:1300
+#: logitune/ui/window.py:1335
 msgid "Computers"
 msgstr "Computadores"
 
-#: logitune/ui/window.py:1301
+#: logitune/ui/window.py:1336
 msgid "The mouse stores three pairings and switches between them."
 msgstr "O mouse guarda três pareamentos e alterna entre eles."
 
-#: logitune/ui/window.py:1307
+#: logitune/ui/window.py:1342
 msgid "connected"
 msgstr "conectado"
 
-#: logitune/ui/window.py:1312
+#: logitune/ui/window.py:1347
 msgid "Switch"
 msgstr "Trocar"
 
-#: logitune/ui/window.py:1315
+#: logitune/ui/window.py:1350
 msgid ""
 "The mouse leaves this computer at once. Bring it back with the button "
 "underneath it, or from the other computer."
@@ -1935,41 +1947,53 @@ msgstr ""
 "O mouse sai deste computador na hora. Traga-o de volta pelo botão embaixo "
 "dele, ou a partir do outro computador."
 
-#: logitune/ui/window.py:1337
+#: logitune/ui/window.py:1372
 msgid "Could not {}."
 msgstr "Não foi possível {}."
 
-#: logitune/ui/window.py:1360
+#: logitune/ui/window.py:1395
 msgid "apply the DPI"
 msgstr "aplicar o DPI"
 
-#: logitune/ui/window.py:1373
+#: logitune/ui/window.py:1408
 msgid "adjust SmartShift"
 msgstr "ajustar o SmartShift"
 
-#: logitune/ui/window.py:1384
+#: logitune/ui/window.py:1419
 msgid "change the wheel mode"
 msgstr "mudar o modo da roda"
 
-#: logitune/ui/window.py:1393
+#: logitune/ui/window.py:1428
 msgid "change the scroll resolution"
 msgstr "mudar a resolução da rolagem"
 
-#: logitune/ui/window.py:1402
+#: logitune/ui/window.py:1437
 msgid "invert the wheel"
 msgstr "inverter a roda"
 
-#: logitune/ui/window.py:1431
+#: logitune/ui/window.py:1466
 msgid "Switching computer… the mouse will disconnect from here."
 msgstr "Trocando de computador… o mouse vai se desconectar daqui."
 
-#: logitune/ui/window.py:1434
+#: logitune/ui/window.py:1469
 msgid "switch computer"
 msgstr "trocar de computador"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:78
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:90
 msgid "Logi Tune Linux profile"
 msgstr "Perfil do Logi Tune Linux"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:93
+msgid "Active profile"
+msgstr "Perfil ativo"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:112
+msgid "Logi Tune Linux not found"
+msgstr "Logi Tune Linux não encontrado"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:113
+msgid "The logitune-gui command is not installed or not on the path."
+msgstr "O comando logitune-gui não está instalado ou não está no PATH."
 
 #: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:18
 msgid "Top bar"
@@ -1985,8 +2009,9 @@ msgstr "Mostrar o perfil ativo"
 
 #: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:24
 msgid ""
-"A mouse icon and the profile name appear while an application profile "
-"overrides the default settings."
+"A mouse icon appears while an application profile overrides the default "
+"settings. Its menu names the profile and opens it in Logi Tune Linux."
 msgstr ""
-"Um ícone de mouse e o nome do perfil aparecem enquanto um perfil de "
-"aplicativo substitui as configurações padrão."
+"Um ícone de mouse aparece enquanto um perfil de aplicativo substitui as "
+"configurações padrão. O menu dele mostra o perfil e o abre no Logi Tune "
+"Linux."

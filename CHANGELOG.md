@@ -21,8 +21,9 @@ changes; they are always called out under **Changed** with a migration note.
   `logitune doctor` checks whether it is running, and no longer asks for
   python-xlib on Wayland, where it is of no use.
 - **The active profile in the GNOME top bar.** While an application profile
-  overrides the defaults, the extension shows a mouse icon and the profile's
-  name. It can be switched off in the extension's settings, which are
+  overrides the defaults, the extension shows a mouse icon; its menu names
+  the profile and opens it in the window (`logitune-gui --profile NAME`). It
+  can be switched off in the extension's settings, which are
   translated along with the rest of the program.
 
 ### Fixed

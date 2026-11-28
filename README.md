@@ -371,8 +371,11 @@ not matter which one starts first. Without the extension it falls back to the
 default profile and says so in the journal.
 
 **The top bar shows which profile is on.** While an application profile
-overrides the defaults, a mouse icon and the profile's name appear in the top
-bar; with the default profile, nothing does. The daemon tells the extension
+overrides the defaults, a mouse icon appears in the top bar; with the default
+profile, nothing does. Its menu names the profile, and clicking the name opens
+the Logi Tune Linux window on that profile (`logitune-gui --profile NAME` does
+the same from a terminal; an open window switches tabs instead of a second one
+starting). The daemon tells the extension
 whenever the profile changes, and the indicator disappears if the daemon
 stops, so it never claims a profile nothing applies. To hide it, switch off
 *Show the active profile* in the extension's settings (Extensions app, or

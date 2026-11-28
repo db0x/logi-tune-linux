@@ -30,8 +30,8 @@ pytestmark = pytest.mark.skipif(not _TEM_TELA, reason="precisa do GTK 4 e de uma
 
 
 @pytest.fixture
-def janela():
-    """Só o que _rebuild_profile_bar e _on_profile_toggled tocam."""
+def janela_vazia():
+    """Só o que a barra de perfis toca, antes de a página ser montada."""
     from logitune.ui.window import LogituneWindow
 
     config = Config(
@@ -46,10 +46,20 @@ def janela():
         _refresh_all_button_rows=lambda: None,
         _add_profile=lambda: None,
         _remove_profile=lambda: None,
+        _pending_profile=None,
+        _remove_button=None,
+        avisos=[],
     )
-    falsa._on_profile_toggled = MethodType(LogituneWindow._on_profile_toggled, falsa)
-    LogituneWindow._rebuild_profile_bar(falsa)
+    falsa._toast = falsa.avisos.append
+    for metodo in ("_on_profile_toggled", "_rebuild_profile_bar", "show_profile"):
+        setattr(falsa, metodo, MethodType(getattr(LogituneWindow, metodo), falsa))
     return falsa
+
+
+@pytest.fixture
+def janela(janela_vazia):
+    janela_vazia._rebuild_profile_bar()
+    return janela_vazia
 
 
 def _abas(janela) -> list:
@@ -81,3 +91,22 @@ def test_voltar_ao_global_esconde_o_remover(janela):
     jogo.set_active(True)
     global_.set_active(True)
     assert janela._remove_button.get_visible() is False
+
+
+class TestAbrirNoPerfil:
+    """O clique no indicador do GNOME Shell chega como --profile NOME."""
+
+    def test_abre_a_aba_do_perfil(self, janela):
+        janela.show_profile("Jogo")
+        assert janela._profile_index == 0
+        assert janela._remove_button.get_visible() is True
+
+    def test_nome_desconhecido_avisa_e_fica_onde_esta(self, janela):
+        janela.show_profile("Não existe")
+        assert janela._profile_index is None
+        assert len(janela.avisos) == 1
+
+    def test_pedido_antes_da_pagina_fica_guardado(self, janela_vazia):
+        janela_vazia.show_profile("Jogo")
+        assert janela_vazia._profile_index is None
+        assert janela_vazia._pending_profile == "Jogo"

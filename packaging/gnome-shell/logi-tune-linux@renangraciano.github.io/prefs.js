@@ -21,7 +21,7 @@ export default class LogiTunePreferences extends ExtensionPreferences {
 
     const row = new Adw.SwitchRow({
       title: _('Show the active profile'),
-      subtitle: _('A mouse icon and the profile name appear while an application profile overrides the default settings.'),
+      subtitle: _('A mouse icon appears while an application profile overrides the default settings. Its menu names the profile and opens it in Logi Tune Linux.'),
     })
     settings.bind('show-profile-indicator', row, 'active', Gio.SettingsBindFlags.DEFAULT)
 

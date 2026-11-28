@@ -7,7 +7,8 @@
       <summary>Show the active profile in the top bar</summary>
       <description>
         While an application profile overrides the default settings, a mouse
-        icon and the profile's name appear in the top bar.
+        icon appears in the top bar. Its menu names the profile and opens it
+        in the Logi Tune Linux window.
       </description>
     </key>
   </schema>

@@ -32,11 +32,11 @@ import Gio from 'gi://Gio'
 import GLib from 'gi://GLib'
 import GObject from 'gi://GObject'
 import St from 'gi://St'
-import Clutter from 'gi://Clutter'
 
 import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js'
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js'
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js'
 
 const BUS_NAME = 'io.github.renangraciano.LogiTuneLinux.Shell'
 const OBJECT_PATH = '/io/github/renangraciano/LogiTuneLinux/Focus'
@@ -71,20 +71,55 @@ function describe(window) {
   ]
 }
 
+// Finds the window's command. pipx puts it in ~/.local/bin, which is not on
+// the shell's PATH in every distribution.
+function findGui() {
+  const inPath = GLib.find_program_in_path('logitune-gui')
+  if (inPath)
+    return inPath
+  const local = GLib.build_filenamev([GLib.get_home_dir(), '.local', 'bin', 'logitune-gui'])
+  return GLib.file_test(local, GLib.FileTest.IS_EXECUTABLE) ? local : null
+}
+
+// Only the icon sits in the panel; the profile's name is in the menu, so a
+// long name does not eat the top bar. Clicking the name opens the window on
+// that profile.
 const ProfileIndicator = GObject.registerClass(
 class ProfileIndicator extends PanelMenu.Button {
   _init() {
-    // No menu: the indicator only says which profile is on.
-    super._init(0.0, _('Logi Tune Linux profile'), true)
-    const box = new St.BoxLayout({ style_class: 'panel-status-menu-box' })
-    box.add_child(new St.Icon({ icon_name: 'input-mouse-symbolic', style_class: 'system-status-icon' }))
-    this._label = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
-    box.add_child(this._label)
-    this.add_child(box)
+    super._init(0.0, _('Logi Tune Linux profile'))
+    this.add_child(new St.Icon({ icon_name: 'input-mouse-symbolic', style_class: 'system-status-icon' }))
+
+    this._title = new PopupMenu.PopupMenuItem(_('Active profile'), { reactive: false })
+    this._title.label.add_style_class_name('popup-subtitle-menu-item')
+    this.menu.addMenuItem(this._title)
+
+    this._item = new PopupMenu.PopupImageMenuItem('', 'preferences-system-symbolic')
+    this._item.connect('activate', () => this._openWindow())
+    this.menu.addMenuItem(this._item)
+
+    this._profile = ''
   }
 
   setProfile(name) {
-    this._label.text = name
+    this._profile = name
+    this._item.label.text = name
+  }
+
+  _openWindow() {
+    const gui = findGui()
+    if (!gui) {
+      Main.notifyError(_('Logi Tune Linux not found'),
+        _('The logitune-gui command is not installed or not on the path.'))
+      return
+    }
+    try {
+      // A window that is already open receives --profile and switches tabs
+      // instead of a second one opening.
+      Gio.Subprocess.new([gui, '--profile', this._profile], Gio.SubprocessFlags.NONE)
+    } catch (e) {
+      logError(e, 'logi-tune-linux: could not start the window')
+    }
   }
 })
 
