@@ -14,6 +14,12 @@ changes; they are always called out under **Changed** with a migration note.
 
 - **German translation** (`po/de.po`). Used automatically in a German
   session, or with `LOGITUNE_LANG=de`.
+- **Per-application profiles on Wayland (GNOME).** A small GNOME Shell
+  extension (`packaging/gnome-shell/`) reports the focused window to the
+  daemon over D-Bus, since Wayland hides it from ordinary programs. The `.deb`
+  ships it; `scripts/install-gnome-extension.sh` installs it from source.
+  `logitune doctor` checks whether it is running, and no longer asks for
+  python-xlib on Wayland, where it is of no use.
 
 ### Fixed
 
