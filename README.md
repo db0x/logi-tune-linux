@@ -586,10 +586,10 @@ hardware to get started.
 
 ## Translating
 
-The source language is English; everything else is a `gettext` catalogue,
-Brazilian Portuguese included — it was the original, and became a translation
-so that arriving through the README does not mean meeting a language you may
-not read.
+The source language is English; everything else is a `gettext` catalogue —
+currently Brazilian Portuguese and German. Portuguese was the original, and
+became a translation so that arriving through the README does not mean meeting
+a language you may not read.
 
 ```bash
 sudo apt install gettext

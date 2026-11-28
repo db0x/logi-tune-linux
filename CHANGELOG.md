@@ -10,6 +10,16 @@ changes; they are always called out under **Changed** with a migration note.
 
 ## [Unreleased]
 
+### Added
+
+- **German translation** (`po/de.po`). Used automatically in a German
+  session, or with `LOGITUNE_LANG=de`.
+
+### Fixed
+
+- The test suite no longer depends on the session language: it failed on a
+  German or Portuguese machine with the catalogues compiled.
+
 ## [0.2.0] - 2026-09-02
 
 The release where the mouse becomes configurable without a text editor. 0.1.0
