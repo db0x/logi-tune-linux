@@ -1,0 +1,15 @@
+{
+  "uuid": "logi-tune-linux@renangraciano.github.io",
+  "name": "Logi Tune Linux",
+  "description": "Tells the logi-tune-linux daemon which application is in front, so per-application mouse profiles work on Wayland. Under Wayland only the shell knows the focused window; this extension passes its class and title to the daemon over D-Bus and does nothing else.",
+  "url": "https://github.com/renangraciano/logi-tune-linux",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+  ],
+  "version": 1
+}

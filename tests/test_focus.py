@@ -1,0 +1,273 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Testes da observação de foco.
+
+O caminho do X11 depende de um servidor X e fica para o teste manual. O do
+GNOME Shell dá para exercitar de verdade: um barramento D-Bus privado e um
+objeto que faz o papel da extensão, publicando a mesma interface.
+"""
+
+from __future__ import annotations
+
+import os
+import select
+import shutil
+import subprocess
+import threading
+import time
+
+import pytest
+
+from logitune.daemon import focus
+from logitune.daemon.focus import (
+    SHELL_BUS_NAME,
+    SHELL_INTERFACE,
+    SHELL_OBJECT_PATH,
+    FocusWatcher,
+    ShellFocus,
+    Window,
+    window_from_shell,
+)
+
+
+class TestJanelaDaExtensao:
+    def test_prefere_a_instancia_como_no_x11(self):
+        assert window_from_shell("Code", "code", "x").wm_class == "code"
+
+    def test_janela_wayland_so_com_classe(self):
+        assert window_from_shell("org.gnome.Nautilus", "", "Pasta").wm_class == (
+            "org.gnome.Nautilus"
+        )
+
+    def test_tudo_vazio_e_nenhuma_janela(self):
+        assert window_from_shell("", "", "") is None
+
+    def test_o_titulo_vem_junto(self):
+        assert window_from_shell("firefox", "", "Notícias").title == "Notícias"
+
+
+class TestEscolhaDoCaminho:
+    def test_wayland_fora_do_gnome_fica_indisponivel(self, monkeypatch):
+        monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
+        monkeypatch.setenv("XDG_CURRENT_DESKTOP", "KDE")
+        assert FocusWatcher().open() is False
+
+    @pytest.mark.parametrize("desktop", ["GNOME", "ubuntu:GNOME", "gnome"])
+    def test_wayland_no_gnome_usa_a_extensao(self, monkeypatch, desktop):
+        monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
+        monkeypatch.setenv("XDG_CURRENT_DESKTOP", desktop)
+        escolhido = []
+        monkeypatch.setattr(ShellFocus, "open", lambda self: escolhido.append(self) or True)
+        watcher = FocusWatcher()
+        assert watcher.open() is True
+        assert isinstance(escolhido[0], ShellFocus)
+
+    def test_x11_usa_o_xlib(self, monkeypatch):
+        monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+        escolhido = []
+        monkeypatch.setattr(
+            focus._X11Focus, "open", lambda self: escolhido.append(self) or True
+        )
+        assert FocusWatcher().open() is True
+        assert isinstance(escolhido[0], focus._X11Focus)
+
+
+class TestAvisoPeloPipe:
+    """O daemon só acorda pelo descritor; sem byte no pipe, a troca se perde."""
+
+    @pytest.fixture
+    def shell(self):
+        s = ShellFocus()
+        s._read_fd, s._write_fd = os.pipe()
+        os.set_blocking(s._read_fd, False)
+        os.set_blocking(s._write_fd, False)
+        yield s
+        s.close()
+
+    def test_sem_troca_nada_para_ler(self, shell):
+        assert shell.drain_events() is False
+
+    def test_troca_acorda_e_entrega_a_janela(self, shell):
+        janela = Window("code", "main.py")
+        shell.set_window(janela)
+        pronto, _, _ = select.select([shell.fileno], [], [], 0)
+        assert pronto == [shell.fileno]
+        assert shell.drain_events() is True
+        assert shell.current() == janela
+        assert shell.drain_events() is False
+
+    def test_rajada_de_trocas_entrega_a_ultima(self, shell):
+        for nome in ("a", "b", "c"):
+            shell.set_window(Window(nome, ""))
+        assert shell.drain_events() is True
+        assert shell.current() == Window("c", "")
+
+    def test_pipe_cheio_nao_estoura(self, shell):
+        for _ in range(100_000):
+            shell.set_window(Window("x", ""))
+        assert shell.current() == Window("x", "")
+
+
+# -- integração com um barramento de verdade ---------------------------------
+
+# Só esta parte precisa do python3-gi. Um importorskip no topo do módulo
+# pularia também os testes acima, e a CI (sem gi) não rodaria nenhum.
+try:
+    import gi
+
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio, GLib
+except (ImportError, ValueError):  # pragma: no cover - depende do sistema
+    Gio = GLib = None
+
+_XML = f"""
+<node>
+  <interface name="{SHELL_INTERFACE}">
+    <method name="GetFocus">
+      <arg type="s" direction="out"/><arg type="s" direction="out"/>
+      <arg type="s" direction="out"/>
+    </method>
+    <signal name="FocusChanged">
+      <arg type="s"/><arg type="s"/><arg type="s"/>
+    </signal>
+    <property name="Version" type="u" access="read"/>
+  </interface>
+</node>
+"""
+
+
+class _ExtensaoFalsa:
+    """Faz o papel da extensão: publica o foco no barramento, numa thread."""
+
+    def __init__(self, address: str, inicial: tuple[str, str, str]) -> None:
+        self.foco = inicial
+        self._address = address
+        self._context = GLib.MainContext.new()
+        self._loop = GLib.MainLoop.new(self._context, False)
+        self._pronto = threading.Event()
+        self._conn = None
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+        assert self._pronto.wait(5), "a extensão falsa não subiu"
+
+    def _run(self) -> None:
+        self._context.push_thread_default()
+        self._conn = Gio.DBusConnection.new_for_address_sync(
+            self._address,
+            Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT
+            | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
+            None,
+            None,
+        )
+        info = Gio.DBusNodeInfo.new_for_xml(_XML).interfaces[0]
+        self._conn.register_object(SHELL_OBJECT_PATH, info, self._chamada, None, None)
+        self._conn.call_sync(
+            "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+            "RequestName", GLib.Variant("(su)", (SHELL_BUS_NAME, 0)),
+            None, Gio.DBusCallFlags.NONE, -1, None,
+        )
+        self._pronto.set()
+        self._loop.run()
+        self._conn.close_sync(None)
+        self._context.pop_thread_default()
+
+    def _chamada(self, _c, _s, _p, _i, metodo, _params, invocacao) -> None:
+        assert metodo == "GetFocus"
+        invocacao.return_value(GLib.Variant("(sss)", self.foco))
+
+    def trocar(self, foco: tuple[str, str, str]) -> None:
+        self.foco = foco
+        self._conn.emit_signal(
+            None, SHELL_OBJECT_PATH, SHELL_INTERFACE, "FocusChanged",
+            GLib.Variant("(sss)", foco),
+        )
+
+    def parar(self) -> None:
+        self._loop.quit()
+        self._thread.join(2)
+
+
+def _esperar_troca(shell: ShellFocus, timeout: float = 3.0) -> bool:
+    fim = time.monotonic() + timeout
+    while time.monotonic() < fim:
+        pronto, _, _ = select.select([shell.fileno], [], [], 0.1)
+        if pronto and shell.drain_events():
+            return True
+    return False
+
+
+@pytest.fixture
+def barramento(monkeypatch):
+    """Um dbus-daemon só deste teste.
+
+    Não é o ``Gio.TestDBus`` de propósito: ao ser destruído ele espera até
+    30 s pela conexão compartilhada do processo, que outro teste (o GTK, o
+    dconf) pode ter aberto — e a suíte inteira ficava meio minuto parada.
+    """
+    if shutil.which("dbus-daemon") is None:
+        pytest.skip("precisa do dbus-daemon")
+    daemon = subprocess.Popen(
+        ["dbus-daemon", "--session", "--nofork", "--print-address"],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    endereco = daemon.stdout.readline().strip()
+    monkeypatch.setenv("DBUS_SESSION_BUS_ADDRESS", endereco)
+    yield endereco
+    daemon.terminate()
+    daemon.wait(5)
+
+
+@pytest.mark.skipif(Gio is None, reason="precisa do python3-gi")
+class TestIntegracaoDBus:
+    def test_le_o_foco_quando_a_extensao_ja_esta_la(self, barramento):
+        ext = _ExtensaoFalsa(barramento, ("Code", "code", "main.py"))
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            assert _esperar_troca(shell)
+            assert shell.current() == Window("code", "main.py")
+        finally:
+            shell.close()
+            ext.parar()
+
+    def test_acompanha_as_trocas(self, barramento):
+        ext = _ExtensaoFalsa(barramento, ("", "", ""))
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            _esperar_troca(shell)
+            ext.trocar(("firefox", "", "Notícias"))
+            assert _esperar_troca(shell)
+            assert shell.current() == Window("firefox", "Notícias")
+        finally:
+            shell.close()
+            ext.parar()
+
+    def test_extensao_que_chega_depois(self, barramento):
+        """O daemon sobe no login, às vezes antes do shell ligar a extensão."""
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            _esperar_troca(shell)  # o aviso de "sumiu" no começo
+            assert shell.current() is None
+            ext = _ExtensaoFalsa(barramento, ("gimp", "gimp", "Imagem"))
+            try:
+                assert _esperar_troca(shell)
+                assert shell.current() == Window("gimp", "Imagem")
+            finally:
+                ext.parar()
+        finally:
+            shell.close()
+
+    def test_extensao_que_some_volta_ao_padrao(self, barramento):
+        ext = _ExtensaoFalsa(barramento, ("code", "code", ""))
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            assert _esperar_troca(shell)
+            assert shell.current() is not None
+            ext.parar()
+            assert _esperar_troca(shell)
+            assert shell.current() is None
+        finally:
+            shell.close()
