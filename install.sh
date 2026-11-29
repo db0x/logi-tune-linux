@@ -24,6 +24,10 @@ REPO="${LOGITUNE_REPO:-https://github.com/db0x/logi-tune-linux.git}"
 REF="${LOGITUNE_REF:-main}"
 DEST="${LOGITUNE_DEST:-$HOME/.local/share/logi-tune-linux}"
 UUID="logi-tune-linux@renangraciano.github.io"
+# apt waits for another apt or for unattended-upgrades -- common on a freshly
+# booted machine or VM -- for this long, with a visible message, and then
+# fails instead of hanging without a word.
+APT_LOCK=(-o DPkg::Lock::Timeout=300)
 PACKAGE="logi-tune-linux"
 
 # ── colours ──────────────────────────────────────────────────────────────────
@@ -73,8 +77,8 @@ check_build_deps() {
   fi
   warn "missing to build the package: ${missing[*]}"
   if ask "Install them now with apt?"; then
-    sudo apt-get update -qq
-    sudo apt-get install -y "${missing[@]}"
+    sudo apt-get "${APT_LOCK[@]}" update -qq
+    sudo apt-get "${APT_LOCK[@]}" install -y "${missing[@]}"
     ok "build tools installed"
   else
     die "These are needed to build the package: sudo apt install ${missing[*]}"
@@ -122,13 +126,18 @@ install_package() {
   local before="" after="" log="${XDG_CACHE_HOME:-$HOME/.cache}/logi-tune-linux-install.log"
   mkdir -p "$(dirname "$log")"
   before=$(dpkg-query -W -f='${Version}' "$PACKAGE" 2>/dev/null || true)
+  # Ask for the password now, while nothing else is printing: a prompt in
+  # the middle of the build output is easy to miss, and then the step looks
+  # as if it hangs.
+  info "sudo may ask for your password, for apt at the end of this step"
+  sudo -v || die "sudo is needed to install the package"
+
   # The repository's own script: builds the .deb, installs it with apt and
-  # restarts the service if it is enabled. Its output is long and only useful
-  # when something fails, so it goes to a log. sudo asks for the password on
-  # the terminal itself, so the prompt still shows.
-  info "building the package and installing it with apt (sudo) …"
-  if ! (cd "$DEST" && scripts/build-and-install.sh) >"$log" 2>&1; then
-    tail -n 25 "$log" >&2
+  # restarts the service if it is enabled. Its output is shown indented and
+  # kept in a log. Hiding it made a slow download or an apt lock look like a
+  # hang, with nothing on screen to say which.
+  info "building the package and installing it with apt (log: $log) …"
+  if ! (cd "$DEST" && scripts/build-and-install.sh) 2>&1 | tee "$log" | sed -u 's/^/      /'; then
     die "the build or the installation failed; the full log is in $log"
   fi
   after=$(dpkg-query -W -f='${Version}' "$PACKAGE")
@@ -191,7 +200,7 @@ uninstall() {
   gnome-extensions disable "$UUID" 2>/dev/null && ok "extension disabled" || true
 
   if dpkg-query -W "$PACKAGE" &>/dev/null; then
-    sudo apt-get remove -y "$PACKAGE"
+    sudo apt-get "${APT_LOCK[@]}" remove -y "$PACKAGE"
     ok "package removed"
   else
     info "package not installed, skipping"
