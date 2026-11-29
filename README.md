@@ -442,6 +442,20 @@ stops, so it never claims a profile nothing applies. To hide it, switch off
 *Show the active profile* in the extension's settings (Extensions app, or
 `gnome-extensions prefs logi-tune-linux@renangraciano.github.io`).
 
+With *Always show the icon* switched on there, the icon stays in the top bar
+with the default profile too, and is coloured while an application profile
+applies — the same colour GNOME gives the microphone indicator, taken from
+the theme.
+
+The tooltip names the mouse on its first line and what applies to it on the
+second: the app's icon and the profile while an application profile applies,
+the desktop's icon and *Desktop* with the default settings, or a warning
+that the service is not running, rather than naming a profile nothing
+applies. Under an application profile it also lists what that profile
+changes from the default — "Back → Hold a key: Alt", "Pointer speed (DPI):
+3200 → 1600" — comparing the settings that actually apply, so a profile that
+repeats a default value adds no line.
+
 **Class names look different under Wayland.** A native Wayland app reports
 its application ID, an X11 app running through XWayland its `WM_CLASS`
 instance. A `wm_class` entry matches when it appears anywhere in that name,

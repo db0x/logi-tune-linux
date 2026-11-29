@@ -25,6 +25,9 @@
 //   GetFocus() -> (wm_class, wm_class_instance, title)
 //   signal FocusChanged(wm_class, wm_class_instance, title)
 //   ShowProfile(name)  — empty name: the default profile, show nothing
+//   SetDevice(name)    — the mouse's name, the tooltip's first line
+//   ShowChanges(lines) — what the profile changes from the default, already
+//                        translated by the daemon, one entry per line
 //   property Version (u) — bumped when the interface changes
 // Empty strings mean no window has focus (the overview, an empty workspace).
 
@@ -42,7 +45,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js'
 
 const BUS_NAME = 'io.github.renangraciano.LogiTuneLinux.Shell'
 const OBJECT_PATH = '/io/github/renangraciano/LogiTuneLinux/Focus'
-const INTERFACE_VERSION = 2
+const INTERFACE_VERSION = 4
 const INTERFACE_XML = `
 <node>
   <interface name="io.github.renangraciano.LogiTuneLinux.Focus">
@@ -58,6 +61,12 @@ const INTERFACE_XML = `
     </signal>
     <method name="ShowProfile">
       <arg type="s" direction="in" name="name"/>
+    </method>
+    <method name="SetDevice">
+      <arg type="s" direction="in" name="name"/>
+    </method>
+    <method name="ShowChanges">
+      <arg type="as" direction="in" name="lines"/>
     </method>
     <property name="Version" type="u" access="read"/>
   </interface>
@@ -87,25 +96,46 @@ function findGui() {
 // the top bar. Hovering it shows which profile is on and for which app; the
 // menu has one entry, which opens the window on that profile.
 //
+// By default the icon appears only while an application profile applies.
+// With "always show" it stays, and is coloured while an application profile
+// applies — the privacy-indicator style GNOME uses for a microphone in use, so
+// the colour follows the theme.
+//
 // The shell has no tooltips for panel buttons, so this draws its own, styled
 // like the labels the dash shows over app icons (dash-label).
 const ProfileIndicator = GObject.registerClass(
 class ProfileIndicator extends PanelMenu.Button {
   _init() {
     super._init(0.0, _('Logi Tune Linux profile'))
-    this.add_child(new St.Icon({ icon_name: 'input-mouse-symbolic', style_class: 'system-status-icon' }))
+    this._icon = new St.Icon({ icon_name: 'input-mouse-symbolic', style_class: 'system-status-icon' })
+    this.add_child(this._icon)
 
     const item = new PopupMenu.PopupImageMenuItem(_('Open settings'), 'preferences-system-symbolic')
     item.connect('activate', () => this._openWindow())
     this.menu.addMenuItem(item)
 
+    // Two lines: the mouse, then what applies to it — the app's icon and the
+    // profile, or the desktop's icon and "Desktop" for the default settings.
+    // Spacing is set inline: St reads it from CSS, and a stylesheet with St's
+    // own "spacing" property trips web-CSS linters for no gain.
+    this._tipTitle = new St.Label({ style: 'font-weight: bold;' })
     this._appIcon = new St.Icon({ icon_size: 24 })
     this._tipLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
-    // The spacing is set inline: St reads it from CSS, and a stylesheet with
-    // St's own "spacing" property trips web-CSS linters for no gain.
-    this._tooltip = new St.BoxLayout({ style_class: 'dash-label', style: 'spacing: 8px;', visible: false })
-    this._tooltip.add_child(this._appIcon)
-    this._tooltip.add_child(this._tipLabel)
+    const line = new St.BoxLayout({ style: 'spacing: 8px;' })
+    line.add_child(this._appIcon)
+    line.add_child(this._tipLabel)
+    this._tooltip = new St.BoxLayout({ style_class: 'dash-label', style: 'spacing: 6px;', visible: false })
+    // St.BoxLayout took "vertical" until GNOME 48, "orientation" after.
+    if ('orientation' in this._tooltip)
+      this._tooltip.orientation = Clutter.Orientation.VERTICAL
+    else
+      this._tooltip.vertical = true
+    // What the profile changes, under the profile: smaller and dimmer, as
+    // detail rather than headline.
+    this._tipChanges = new St.Label({ style: 'font-size: 90%;', opacity: 200 })
+    this._tooltip.add_child(this._tipTitle)
+    this._tooltip.add_child(line)
+    this._tooltip.add_child(this._tipChanges)
     Main.layoutManager.addTopChrome(this._tooltip, { affectsInputRegion: false })
 
     this.connect('notify::hover', () => this._syncTooltip())
@@ -119,20 +149,43 @@ class ProfileIndicator extends PanelMenu.Button {
     this._profile = ''
   }
 
+  // name: the application profile, or '' for the default one.
   // gicon: the icon of the app the profile is for, or null when unknown.
-  setProfile(name, gicon) {
+  // daemonRunning: false until the daemon has said anything, and after it exits.
+  // device: the mouse's name, or '' before the daemon has told us.
+  // changes: what the profile changes from the default, one line each.
+  setProfile(name, gicon, daemonRunning, device, changes = []) {
     this._profile = name
-    this.accessible_name = name
-    this._tipLabel.text = name
-    if (gicon)
-      this._appIcon.gicon = gicon
+    let text, icon
+    if (!daemonRunning) {
+      text = _('The Logi Tune Linux service is not running')
+      icon = new Gio.ThemedIcon({ name: 'dialog-warning-symbolic' })
+    } else if (name) {
+      text = name
+      icon = gicon ?? new Gio.ThemedIcon({ name: 'application-x-executable-symbolic' })
+    } else {
+      // The theme's own logo where it has one, a generic desktop otherwise.
+      text = _('Desktop')
+      icon = Gio.ThemedIcon.new_from_names(['start-here-symbolic', 'user-desktop-symbolic'])
+    }
+    const title = (daemonRunning && device) || 'Logi Tune Linux'
+    this._tipTitle.text = title
+    this._tipLabel.text = text
+    this._appIcon.gicon = icon
+    const details = daemonRunning && name ? changes : []
+    this._tipChanges.text = details.join('\n')
+    this._tipChanges.visible = details.length > 0
+    this.accessible_name = [`${title}: ${text}`, ...details].join(', ')
+
+    if (name)
+      this._icon.add_style_class_name('privacy-indicator')
     else
-      this._appIcon.icon_name = 'application-x-executable-symbolic'
+      this._icon.remove_style_class_name('privacy-indicator')
     this._syncTooltip()
   }
 
   _syncTooltip() {
-    const show = this.hover && !this.menu.isOpen && this._profile !== '' && this.visible
+    const show = this.hover && !this.menu.isOpen && this.visible
     if (!show) {
       this._tooltip.hide()
       return
@@ -162,7 +215,8 @@ class ProfileIndicator extends PanelMenu.Button {
     try {
       // A window that is already open receives --profile and switches tabs
       // instead of a second one opening.
-      Gio.Subprocess.new([gui, '--profile', this._profile], Gio.SubprocessFlags.NONE)
+      const argv = this._profile ? [gui, '--profile', this._profile] : [gui]
+      Gio.Subprocess.new(argv, Gio.SubprocessFlags.NONE)
     } catch (e) {
       logError(e, 'logi-tune-linux: could not start the window')
     }
@@ -175,13 +229,14 @@ export default class LogiTuneExtension extends Extension {
     this._settings = this.getSettings()
     this._profile = ''
     this._appGicon = null
+    this._device = ''
+    this._changes = []
     this._daemonWatch = null
     this._daemonOwner = null
 
     this._indicator = new ProfileIndicator()
     Main.panel.addToStatusArea(this.uuid, this._indicator)
-    this._settingsId = this._settings.connect('changed::show-profile-indicator',
-      () => this._updateIndicator())
+    this._settingsId = this._settings.connect('changed', () => this._updateIndicator())
     this._updateIndicator()
 
     this._focusId = global.display.connect('notify::focus-window', () => this._emitFocus())
@@ -223,6 +278,20 @@ export default class LogiTuneExtension extends Extension {
     return describe(global.display.focus_window)
   }
 
+  ShowChangesAsync([lines], invocation) {
+    this._watchDaemon(invocation.get_sender())
+    this._changes = lines
+    this._updateIndicator()
+    invocation.return_value(null)
+  }
+
+  SetDeviceAsync([name], invocation) {
+    this._watchDaemon(invocation.get_sender())
+    this._device = name
+    this._updateIndicator()
+    invocation.return_value(null)
+  }
+
   ShowProfileAsync([name], invocation) {
     this._watchDaemon(invocation.get_sender())
     this._profile = name
@@ -251,9 +320,11 @@ export default class LogiTuneExtension extends Extension {
   _updateIndicator() {
     if (!this._indicator)
       return
-    this._indicator.setProfile(this._profile, this._appGicon ?? null)
-    this._indicator.visible =
-      this._profile !== '' && this._settings.get_boolean('show-profile-indicator')
+    this._indicator.setProfile(this._profile, this._appGicon ?? null,
+      this._daemonOwner !== null, this._device, this._changes)
+    const show = this._settings.get_boolean('show-profile-indicator')
+    const always = this._settings.get_boolean('always-show-indicator')
+    this._indicator.visible = show && (always || this._profile !== '')
   }
 
   _watchDaemon(sender) {
@@ -268,6 +339,7 @@ export default class LogiTuneExtension extends Extension {
         this._unwatchDaemon()
         this._profile = ''
         this._appGicon = null
+        this._changes = []
         this._updateIndicator()
       })
   }

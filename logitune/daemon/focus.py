@@ -175,6 +175,18 @@ class FocusWatcher:
         if publicar is not None:
             publicar(name)
 
+    def publish_changes(self, linhas: list[str]) -> None:
+        """Avisa quem mostra o que o perfil muda; no X11 ninguém mostra."""
+        publicar = getattr(self._backend, "publish_changes", None)
+        if publicar is not None:
+            publicar(linhas)
+
+    def publish_device(self, name: str) -> None:
+        """Avisa quem mostra o nome do mouse; no X11 ninguém mostra."""
+        publicar = getattr(self._backend, "publish_device", None)
+        if publicar is not None:
+            publicar(name)
+
 
 # -- X11 -------------------------------------------------------------------
 
@@ -308,6 +320,10 @@ class ShellFocus:
         self._warned_missing = False
         #: Perfil que a extensão deve mostrar; vazio é o padrão (nada a mostrar).
         self._profile = ""
+        #: Nome do mouse, para a extensão mostrar no painel.
+        self._device_name = ""
+        #: O que o perfil atual muda em relação ao padrão, já em texto.
+        self._changes: list[str] = []
         self._extension_present = False
 
     # -- ciclo de vida -------------------------------------------------
@@ -430,40 +446,69 @@ class ShellFocus:
         Chamado da thread do daemon. A conexão pertence à thread do D-Bus,
         então o envio é agendado no contexto dela em vez de feito daqui.
         """
-        from gi.repository import GLib
-
         with self._lock:
             self._profile = name
+        self._schedule(self._send_profile)
+
+    def publish_device(self, name: str) -> None:
+        """Diz à extensão o nome do mouse, que ela mostra no painel."""
+        with self._lock:
+            self._device_name = name
+        self._schedule(self._send_device)
+
+    def publish_changes(self, linhas: list[str]) -> None:
+        """Diz à extensão o que o perfil atual muda, para o tooltip."""
+        with self._lock:
+            self._changes = list(linhas)
+        self._schedule(self._send_changes)
+
+    def _schedule(self, envio) -> None:
+        """Roda ``envio`` na thread do D-Bus, dona da conexão."""
+        from gi.repository import GLib
+
         if self._context is None:
             return
         fonte = GLib.idle_source_new()
-        fonte.set_callback(lambda *_: self._send_profile() or False)
+        fonte.set_callback(lambda *_: envio() or False)
         fonte.attach(self._context)
 
     # -- chamado na thread do D-Bus ------------------------------------
 
     def _send_profile(self) -> None:
+        with self._lock:
+            nome = self._profile
+        self._call_extension("ShowProfile", "(s)", (nome,))
+
+    def _send_device(self) -> None:
+        with self._lock:
+            nome = self._device_name
+        if nome:
+            self._call_extension("SetDevice", "(s)", (nome,))
+
+    def _send_changes(self) -> None:
+        with self._lock:
+            linhas = list(self._changes)
+        self._call_extension("ShowChanges", "(as)", (linhas,))
+
+    def _call_extension(self, metodo: str, assinatura: str, valores: tuple) -> None:
         if self._bus is None or not self._extension_present:
             return
         from gi.repository import Gio, GLib
-
-        with self._lock:
-            nome = self._profile
 
         def resposta(source, result) -> None:
             try:
                 source.call_finish(result)
             except GLib.Error as exc:
-                # Uma extensão antiga não tem ShowProfile; o foco segue
-                # funcionando, só o indicador no painel fica de fora.
-                logger.debug("a extensão não mostrou o perfil: %s", exc.message)
+                # Uma extensão mais antiga não tem o método; o foco segue
+                # funcionando, só o painel mostra menos.
+                logger.debug("a extensão não aceitou %s: %s", metodo, exc.message)
 
         self._bus.call(
             SHELL_BUS_NAME,
             SHELL_OBJECT_PATH,
             SHELL_INTERFACE,
-            "ShowProfile",
-            GLib.Variant("(s)", (nome,)),
+            metodo,
+            GLib.Variant(assinatura, valores),
             None,
             Gio.DBusCallFlags.NONE,
             2000,
@@ -492,8 +537,10 @@ class ShellFocus:
         logger.info("extensão do GNOME Shell encontrada; perfis por aplicação ativos")
         self._warned_missing = False
         self._extension_present = True
-        # Uma extensão que acabou de (re)aparecer não sabe o perfil atual, e o
-        # daemon só avisa quando ele muda.
+        # Uma extensão que acabou de (re)aparecer não sabe o mouse nem o perfil
+        # atual, e o daemon só avisa quando eles mudam.
+        self._send_device()
+        self._send_changes()
         self._send_profile()
 
         def resposta(source, result) -> None:

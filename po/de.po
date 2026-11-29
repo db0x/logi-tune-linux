@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: logi-tune-linux 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 14:27+0100\n"
+"POT-Creation-Date: 2026-11-28 21:59+0100\n"
 "PO-Revision-Date: 2026-11-28 11:26+0100\n"
 "Last-Translator: Thomas Schwerdt\n"
 "Language-Team: Deutsch\n"
@@ -531,11 +531,11 @@ msgstr "Mausrad: {}"
 msgid "High resolution: {}"
 msgstr "Hohe Auflösung: {}"
 
-#: logitune/cli.py:198
+#: logitune/cli.py:198 logitune/daemon/summary.py:30
 msgid "on"
 msgstr "an"
 
-#: logitune/cli.py:198
+#: logitune/cli.py:198 logitune/daemon/summary.py:30
 msgid "off"
 msgstr "aus"
 
@@ -607,7 +607,8 @@ msgstr "{} kann die Rolle von {} nicht übernehmen (inkompatible Gruppen)."
 msgid "{} cannot be diverted."
 msgstr "{} kann nicht umgeleitet werden."
 
-#: logitune/cli.py:322
+#: logitune/cli.py:322 logitune/daemon/summary.py:93
+#: logitune/daemon/summary.py:107 logitune/daemon/summary.py:124
 msgid "{}: {}"
 msgstr "{}: {}"
 
@@ -1166,6 +1167,80 @@ msgstr "Kein Gerät namens {!r}."
 msgid "The device refused the operation: {}"
 msgstr "Das Gerät hat den Vorgang abgelehnt: {}"
 
+#: logitune/daemon/summary.py:38 logitune/hidpp/features/controls.py:129
+msgid "Control 0x{:04X}"
+msgstr "Bedienelement 0x{:04X}"
+
+#: logitune/daemon/summary.py:45 logitune/daemon/summary.py:61
+#: logitune/daemon/summary.py:76 logitune/ui/button_dialog.py:199
+#: logitune/ui/wheel_dialog.py:211 logitune/ui/window.py:748
+#: logitune/ui/window.py:761 logitune/ui/window.py:819
+msgid "Unknown action: {}"
+msgstr "Unbekannte Aktion: {}"
+
+#: logitune/daemon/summary.py:47 logitune/ui/window.py:811
+#: logitune/ui/window.py:961
+msgid "Button default"
+msgstr "Standard der Taste"
+
+#: logitune/daemon/summary.py:50 logitune/ui/window.py:814
+msgid "{} gestures: {}"
+msgstr "{} Gesten: {}"
+
+#: logitune/daemon/summary.py:78 logitune/ui/wheel_dialog.py:51
+msgid "Switch applications"
+msgstr "Anwendungen wechseln"
+
+#: logitune/daemon/summary.py:80 logitune/ui/wheel_dialog.py:49
+msgid "Scroll sideways"
+msgstr "Seitwärts scrollen"
+
+#: logitune/daemon/summary.py:81 logitune/ui/wheel_dialog.py:50
+msgid "An action for each direction"
+msgstr "Eine Aktion pro Richtung"
+
+#: logitune/daemon/summary.py:95
+msgid "{}: {} → {}"
+msgstr "{}: {} → {}"
+
+#: logitune/daemon/summary.py:97 logitune/ui/window.py:271
+msgid "Pointer speed (DPI)"
+msgstr "Zeigergeschwindigkeit (DPI)"
+
+#: logitune/daemon/summary.py:98 logitune/ui/window.py:312
+msgid "SmartShift threshold"
+msgstr "SmartShift-Schwelle"
+
+#: logitune/daemon/summary.py:101 logitune/ui/window.py:295
+msgid "Wheel locked (ratchet)"
+msgstr "Rad gerastet (Raster)"
+
+#: logitune/daemon/summary.py:102 logitune/ui/window.py:351
+msgid "Invert wheel direction"
+msgstr "Scrollrichtung umkehren"
+
+#: logitune/daemon/summary.py:103 logitune/ui/window.py:335
+msgid "High-resolution scrolling"
+msgstr "Hochauflösendes Scrollen"
+
+#: logitune/daemon/summary.py:104 logitune/ui/window.py:364
+msgid "Invert the thumb wheel"
+msgstr "Daumenrad umkehren"
+
+#: logitune/daemon/summary.py:114 logitune/daemon/summary.py:121
+msgid "{} → {}"
+msgstr "{} → {}"
+
+#: logitune/daemon/summary.py:124 logitune/ui/wheel_dialog.py:60
+#: logitune/ui/wheel_dialog.py:84 logitune/ui/wheel_dialog.py:115
+#: logitune/ui/window.py:1124
+msgid "Thumb wheel"
+msgstr "Daumenrad"
+
+#: logitune/daemon/summary.py:128
+msgid "… and {} more"
+msgstr "… und {} weitere"
+
 #: logitune/device.py:52
 msgid "receiver"
 msgstr "Empfänger"
@@ -1217,10 +1292,6 @@ msgstr "Virtuelle Geste"
 #: logitune/hidpp/features/controls.py:69
 msgid "Actions Ring button"
 msgstr "Actions-Ring-Taste"
-
-#: logitune/hidpp/features/controls.py:129
-msgid "Control 0x{:04X}"
-msgstr "Bedienelement 0x{:04X}"
 
 #: logitune/hidpp/features/hosts.py:36
 msgid "paired"
@@ -1378,12 +1449,6 @@ msgstr "Entfernen"
 msgid "No action"
 msgstr "Keine Aktion"
 
-#: logitune/ui/button_dialog.py:199 logitune/ui/wheel_dialog.py:211
-#: logitune/ui/window.py:748 logitune/ui/window.py:761
-#: logitune/ui/window.py:819
-msgid "Unknown action: {}"
-msgstr "Unbekannte Aktion: {}"
-
 #: logitune/ui/button_dialog.py:230
 msgid "Discard the configured gestures?"
 msgstr "Die eingerichteten Gesten verwerfen?"
@@ -1420,23 +1485,6 @@ msgstr "Aufnehmen"
 #: logitune/ui/shortcut_recorder.py:145
 msgid "Not set yet"
 msgstr "Noch nicht festgelegt"
-
-#: logitune/ui/wheel_dialog.py:49
-msgid "Scroll sideways"
-msgstr "Seitwärts scrollen"
-
-#: logitune/ui/wheel_dialog.py:50
-msgid "An action for each direction"
-msgstr "Eine Aktion pro Richtung"
-
-#: logitune/ui/wheel_dialog.py:51
-msgid "Switch applications"
-msgstr "Anwendungen wechseln"
-
-#: logitune/ui/wheel_dialog.py:60 logitune/ui/wheel_dialog.py:84
-#: logitune/ui/wheel_dialog.py:115 logitune/ui/window.py:1124
-msgid "Thumb wheel"
-msgstr "Daumenrad"
 
 #: logitune/ui/wheel_dialog.py:127 logitune/ui/window.py:1136
 msgid "What rolling does"
@@ -1541,10 +1589,6 @@ msgstr "Zeiger"
 msgid "How many dots per inch the sensor reports."
 msgstr "Wie viele Punkte pro Zoll der Sensor meldet."
 
-#: logitune/ui/window.py:271
-msgid "Pointer speed (DPI)"
-msgstr "Zeigergeschwindigkeit (DPI)"
-
 #: logitune/ui/window.py:275
 msgid ""
 "How far the pointer travels for the same hand movement. Higher is faster and "
@@ -1556,10 +1600,6 @@ msgstr ""
 #: logitune/ui/window.py:289
 msgid "Scrolling"
 msgstr "Scrollen"
-
-#: logitune/ui/window.py:295
-msgid "Wheel locked (ratchet)"
-msgstr "Rad gerastet (Raster)"
 
 #: logitune/ui/window.py:298
 msgid ""
@@ -1573,10 +1613,6 @@ msgstr ""
 msgid "Off, the wheel spins freely"
 msgstr "Aus: Das Rad dreht frei"
 
-#: logitune/ui/window.py:312
-msgid "SmartShift threshold"
-msgstr "SmartShift-Schwelle"
-
 #: logitune/ui/window.py:315
 msgid ""
 "How hard you have to flick the wheel before it unlocks and spins freely. "
@@ -1588,10 +1624,6 @@ msgstr ""
 #: logitune/ui/window.py:324
 msgid "speed that releases the ratchet · default {}"
 msgstr "Geschwindigkeit, die das Raster löst · Standard {}"
-
-#: logitune/ui/window.py:335
-msgid "High-resolution scrolling"
-msgstr "Hochauflösendes Scrollen"
 
 #: logitune/ui/window.py:338
 msgid ""
@@ -1605,17 +1637,9 @@ msgstr ""
 msgid "Smooth, pixel-by-pixel scrolling"
 msgstr "Flüssiges, pixelgenaues Scrollen"
 
-#: logitune/ui/window.py:351
-msgid "Invert wheel direction"
-msgstr "Scrollrichtung umkehren"
-
 #: logitune/ui/window.py:353
 msgid "Push the wheel away from you to scroll down instead of up."
 msgstr "Rad von sich weg drehen, um nach unten statt nach oben zu scrollen."
-
-#: logitune/ui/window.py:364
-msgid "Invert the thumb wheel"
-msgstr "Daumenrad umkehren"
 
 #: logitune/ui/window.py:366
 msgid "Roll the thumb wheel forward to scroll left instead of right."
@@ -1702,14 +1726,6 @@ msgstr "Profil {} entfernt."
 #: logitune/ui/window.py:796
 msgid "The thumb wheel scrolls sideways again."
 msgstr "Das Daumenrad scrollt wieder seitwärts."
-
-#: logitune/ui/window.py:811 logitune/ui/window.py:961
-msgid "Button default"
-msgstr "Standard der Taste"
-
-#: logitune/ui/window.py:814
-msgid "{} gestures: {}"
-msgstr "{} Gesten: {}"
 
 #: logitune/ui/window.py:840
 msgid "Choose what “{}” does. Same button as the marker on the drawing."
@@ -2041,19 +2057,27 @@ msgstr "Computer wird gewechselt … die Maus trennt sich von diesem Computer."
 msgid "switch computer"
 msgstr "Wechseln des Computers"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:95
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:109
 msgid "Logi Tune Linux profile"
 msgstr "Logi-Tune-Linux-Profil"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:98
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:113
 msgid "Open settings"
 msgstr "Konfiguration öffnen"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:156
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:161
+msgid "The Logi Tune Linux service is not running"
+msgstr "Der Logi-Tune-Linux-Dienst läuft nicht"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:168
+msgid "Desktop"
+msgstr "Desktop"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:211
 msgid "Logi Tune Linux not found"
 msgstr "Logi Tune Linux nicht gefunden"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:157
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:212
 msgid "The logitune-gui command is not installed or not on the path."
 msgstr "Der Befehl logitune-gui ist nicht installiert oder nicht im Suchpfad."
 
@@ -2078,6 +2102,18 @@ msgstr ""
 "Ein Maussymbol erscheint, solange ein Anwendungsprofil die "
 "Standardeinstellungen überschreibt. Beim Überfahren zeigt es das Profil und "
 "seine Anwendung; sein Menü öffnet das Profil in Logi Tune Linux."
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:29
+msgid "Always show the icon"
+msgstr "Symbol immer anzeigen"
+
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/prefs.js:30
+msgid ""
+"Also with the default profile. The icon is coloured while an application "
+"profile applies, like the microphone indicator."
+msgstr ""
+"Auch beim Standardprofil. Solange ein Anwendungsprofil greift, ist das "
+"Symbol eingefärbt – wie die Mikrofonanzeige."
 
 #~ msgid "Active profile"
 #~ msgstr "Aktives Profil"

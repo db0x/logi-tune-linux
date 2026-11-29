@@ -25,6 +25,7 @@ from logitune.hidpp.features.haptic import Waveform
 from logitune.hidpp.notifications import ThumbWheelStatus
 from logitune.config import Config, Settings
 from logitune.daemon.focus import FocusWatcher, Window
+from logitune.daemon.summary import describe_changes
 from logitune.device import LogitechDevice, close_devices, discover_devices
 from logitune.hidpp.device import HidppError, NoResponse
 from logitune.hidpp.features.scroll import WheelMode
@@ -468,8 +469,13 @@ class Daemon:
         # O painel do GNOME só mostra perfis de aplicação; o padrão não é
         # novidade. Pergunta ao config em vez de comparar com o nome, que um
         # perfil poderia repetir.
-        de_aplicacao = self.config.profile_for(window_class, window_title) is not None
-        self.focus.publish_profile(name if de_aplicacao else "")
+        perfil = self.config.profile_for(window_class, window_title)
+        # As mudanças vão antes do nome, para o tooltip nunca juntar o perfil
+        # novo com a lista do anterior.
+        self.focus.publish_changes(
+            describe_changes(self.config.default, perfil.settings) if perfil else []
+        )
+        self.focus.publish_profile(name if perfil is not None else "")
 
     def _haptic_feedback(self, kind: Feedback, gesture: Gesture) -> None:
         """Vibra para confirmar um gesto.
@@ -584,6 +590,7 @@ class Daemon:
 
     def run(self) -> int:
         has_focus = self.focus.open()
+        self.focus.publish_device(self.device.name)
         if has_focus:
             self._apply_for_window(self.focus.current())
         else:

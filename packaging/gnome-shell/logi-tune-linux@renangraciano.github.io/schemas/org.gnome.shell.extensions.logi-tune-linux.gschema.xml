@@ -11,5 +11,13 @@
         app; its menu opens the profile in the Logi Tune Linux window.
       </description>
     </key>
+    <key name="always-show-indicator" type="b">
+      <default>false</default>
+      <summary>Always show the icon in the top bar</summary>
+      <description>
+        Keep the mouse icon in the top bar with the default profile too. It is
+        coloured while an application profile applies.
+      </description>
+    </key>
   </schema>
 </schemalist>

@@ -12,6 +12,12 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Added
 
+- **Always show the top bar icon** (optional, in the extension's settings).
+  It is then coloured while an application profile applies, like GNOME's
+  microphone indicator. The tooltip names the mouse, then the app and profile
+  that apply, *Desktop* for the default settings, or that the service is not
+  running. Under an application profile it lists what the profile changes
+  from the default.
 - **Hold a key** (`key.hold`): a key or combination stays down for as long as
   the mouse button does, for games that want Alt or Shift held. It is let go
   when the button comes up, the profile changes or the daemon stops.

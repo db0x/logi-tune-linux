@@ -132,6 +132,12 @@ _XML = f"""
     <method name="ShowProfile">
       <arg type="s" direction="in"/>
     </method>
+    <method name="SetDevice">
+      <arg type="s" direction="in"/>
+    </method>
+    <method name="ShowChanges">
+      <arg type="as" direction="in"/>
+    </method>
     <property name="Version" type="u" access="read"/>
   </interface>
 </node>
@@ -145,6 +151,10 @@ class _ExtensaoFalsa:
         self.foco = inicial
         #: Nomes recebidos por ShowProfile, na ordem.
         self.perfis: list[str] = []
+        #: Nomes recebidos por SetDevice.
+        self.mouses: list[str] = []
+        #: Listas recebidas por ShowChanges.
+        self.mudancas: list[list[str]] = []
         self._address = address
         self._context = GLib.MainContext.new()
         self._loop = GLib.MainLoop.new(self._context, False)
@@ -176,8 +186,13 @@ class _ExtensaoFalsa:
         self._context.pop_thread_default()
 
     def _chamada(self, _c, _s, _p, _i, metodo, params, invocacao) -> None:
-        if metodo == "ShowProfile":
-            self.perfis.append(params.unpack()[0])
+        if metodo == "ShowChanges":
+            self.mudancas.append(params.unpack()[0])
+            invocacao.return_value(None)
+            return
+        if metodo in ("ShowProfile", "SetDevice"):
+            destino = self.perfis if metodo == "ShowProfile" else self.mouses
+            destino.append(params.unpack()[0])
             invocacao.return_value(None)
             return
         assert metodo == "GetFocus"
@@ -324,6 +339,48 @@ class TestPerfilNoPainel:
         finally:
             shell.close()
 
+    def test_o_nome_do_mouse_chega_na_extensao(self, barramento):
+        ext = _ExtensaoFalsa(barramento, ("", "", ""))
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            assert _esperar_troca(shell)
+            shell.publish_device("MX Master 4")
+            assert _esperar(lambda: ext.mouses[-1:] == ["MX Master 4"])
+        finally:
+            shell.close()
+            ext.parar()
+
+    def test_extensao_que_chega_depois_recebe_o_mouse(self, barramento):
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            _esperar_troca(shell)
+            shell.publish_device("MX Master 4")
+            ext = _ExtensaoFalsa(barramento, ("", "", ""))
+            try:
+                assert _esperar(lambda: "MX Master 4" in ext.mouses)
+            finally:
+                ext.parar()
+        finally:
+            shell.close()
+
+    def test_as_mudancas_chegam_na_extensao(self, barramento):
+        ext = _ExtensaoFalsa(barramento, ("", "", ""))
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            assert _esperar_troca(shell)
+            shell.publish_changes(["DPI: 3200 → 1600", "Back → Hold a key: Alt"])
+            assert _esperar(
+                lambda: ext.mudancas[-1:] == [["DPI: 3200 → 1600", "Back → Hold a key: Alt"]]
+            )
+            shell.publish_changes([])
+            assert _esperar(lambda: ext.mudancas[-1:] == [[]])
+        finally:
+            shell.close()
+            ext.parar()
+
     def test_sem_extensao_nao_estoura(self, barramento):
         shell = ShellFocus()
         try:
@@ -353,6 +410,8 @@ class TestDaemonAvisaOPerfil:
         d = Daemon(config, _MouseSemRecursos())
         publicados: list[str] = []
         d.focus.publish_profile = publicados.append
+        d.mudancas = []
+        d.focus.publish_changes = d.mudancas.append
         return d, publicados
 
     def test_perfil_de_aplicacao_tem_nome(self, daemon):
@@ -366,6 +425,15 @@ class TestDaemonAvisaOPerfil:
         d._apply_for_window(Window("code", ""))
         assert publicados == ["Jogo", ""]
 
+    def test_mudancas_vao_junto_e_somem_no_padrao(self, daemon):
+        from logitune.config import Settings
+
+        d, _publicados = daemon
+        d.config.profiles[0].settings = Settings(dpi=1600)
+        d._apply_for_window(Window("vDiablo", ""))
+        d._apply_for_window(Window("code", ""))
+        assert d.mudancas == [["Pointer speed (DPI): 1600"], []]
+
     def test_mesmo_perfil_nao_repete(self, daemon):
         d, publicados = daemon
         d._apply_for_window(Window("vDiablo", "a"))
@@ -376,3 +444,4 @@ class TestDaemonAvisaOPerfil:
         watcher = FocusWatcher()
         watcher._backend = focus._X11Focus()
         watcher.publish_profile("Jogo")  # não pode estourar
+        watcher.publish_device("MX Master 4")
