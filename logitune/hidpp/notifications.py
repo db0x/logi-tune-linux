@@ -20,8 +20,9 @@ from logitune.hidpp.constants import (
     ERROR_FEATURE_INDEX,
     ERROR_SUB_ID_HIDPP10,
     FeatureID,
+    ReportType,
 )
-from logitune.hidpp.device import Hidpp20Device
+from logitune.hidpp.device import Hidpp20Device, HidppError, NoResponse
 
 logger = logging.getLogger(__name__)
 
@@ -138,6 +139,34 @@ class ThumbWheelEvent:
     flags: int = 0
 
 
+#: Notificação HID++ 1.0 do receptor: um dispositivo pareado conectou ou caiu.
+#: Vem em relatório curto, com o sub-ID no lugar do índice de feature.
+_DEVICE_CONNECTION = 0x41
+#: No primeiro byte de dados, o bit que diz "sem link".
+_LINK_NOT_ESTABLISHED = 0x40
+
+
+@dataclass(frozen=True)
+class ConnectionEvent:
+    """O mouse ligou, acordou ou caiu, segundo o receptor.
+
+    Medido num receptor Bolt com o MX Master 4, desligando e religando::
+
+        10 02 41 10 42 42 b0  →  caiu      (0x42: bit 0x40 ligado)
+        10 02 41 10 02 42 b0  →  conectou  (0x02: bit 0x40 desligado)
+
+    ``10`` é o protocolo (Bolt) e ``42 b0`` o WPID B042 em little-endian.
+
+    Importa porque o mouse esquece, ao reconectar, tudo o que mora nele e não
+    na flash: DPI, inversão da roda do polegar, botões desviados. Sem tratar
+    este evento, o perfil some depois de uma noite de sono do mouse.
+    """
+
+    linked: bool
+    wpid: int
+    protocol: int
+
+
 class NotificationListener:
     """Lê notificações de um dispositivo e traduz eventos de botão."""
 
@@ -149,8 +178,24 @@ class NotificationListener:
     def _resolve_indexes(self) -> None:
         if self._index_to_feature:
             return
-        for info in self.device.feature_table():
+        try:
+            tabela = self.device.feature_table()
+        except (HidppError, NoResponse, OSError) as exc:
+            # O mouse pode estar desligado bem na hora. Fica para a próxima
+            # notificação em vez de derrubar o daemon — que foi o que
+            # acontecia ao desligar o mouse.
+            logger.debug("tabela de features indisponível agora: %s", exc)
+            return
+        for info in tabela:
             self._index_to_feature[info.index] = info.feature_id
+
+    @staticmethod
+    def _is_connection(report: bytes) -> bool:
+        return (
+            len(report) >= 7
+            and report[0] == ReportType.SHORT
+            and report[2] == _DEVICE_CONNECTION
+        )
 
     def _is_notification(self, report: bytes) -> bool:
         if len(report) < 4:
@@ -163,6 +208,15 @@ class NotificationListener:
         return report[3] & 0x0F == 0
 
     def _build(self, report: bytes) -> Notification:
+        if self._is_connection(report):
+            # Não é de uma feature: não há o que resolver, e perguntar ao mouse
+            # justo quando ele caiu é o que não se pode fazer.
+            return Notification(
+                device_index=report[1],
+                feature_index=_DEVICE_CONNECTION,
+                function=0,
+                data=report[3:],
+            )
         self._resolve_indexes()
         feature_index = report[2]
         return Notification(
@@ -192,6 +246,19 @@ class NotificationListener:
         if report is None or not self._is_notification(report):
             return None
         return self._build(report)
+
+    def as_connection_event(self, notification: Notification) -> ConnectionEvent | None:
+        """Traduz o aviso do receptor de que o mouse conectou ou caiu."""
+        if notification.feature_index != _DEVICE_CONNECTION or notification.feature_id:
+            return None
+        dados = notification.data
+        if len(dados) < 4:
+            return None
+        return ConnectionEvent(
+            linked=not dados[1] & _LINK_NOT_ESTABLISHED,
+            wpid=dados[2] | dados[3] << 8,
+            protocol=dados[0],
+        )
 
     def as_raw_movement(self, notification: Notification) -> RawMovement | None:
         """Traduz uma notificação de movimento bruto.
