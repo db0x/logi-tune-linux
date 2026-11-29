@@ -68,7 +68,9 @@ scripts/build-deb.sh dist
 # case here, and apt would otherwise say "already the newest" and do nothing.
 # The ./ prefix is what tells apt this is a file and not a package name.
 echo "==> installing $deb (sudo)"
-sudo apt install --reinstall -y "./$deb"
+# The lock timeout makes apt wait, with a message, for an apt or
+# unattended-upgrades that is already running, instead of failing at once.
+sudo apt-get -o DPkg::Lock::Timeout=300 install --reinstall -y "./$deb"
 
 # A pipx copy in ~/.local/bin shadows /usr/bin and would make it look as if
 # nothing changed. "logitune doctor" explains it; here we only warn.
