@@ -635,6 +635,22 @@ bringing the chosen window forward. One action per direction works too:
 "thumbwheel": { "up": "media.volume_up", "down": "media.volume_down" }
 ```
 
+Or switch it off, so it neither scrolls nor does anything else — in a game
+where a stray roll would only get in the way:
+
+```json
+"thumbwheel": "wheel.off"
+```
+
+The firmware has no "off" for the thumb wheel, so this diverts it to the
+daemon and ignores the rolling; with the service stopped it scrolls again.
+
+Each profile can set its own mode, and one that sets none follows the global
+setting — shown as *inherited from Global* in the app. For a profile to
+scroll sideways while the global setting switches applications, it says so
+explicitly with `"thumbwheel": "wheel.scroll"`; the app writes that when you
+pick *Scroll sideways* in a profile, and *Same as Global* removes it again.
+
 The wheel is only diverted when something is bound to it. Diverting it
 otherwise costs you horizontal scrolling and gives nothing back — which is
 exactly the state Solaar leaves behind, and what `logitune doctor` now tells

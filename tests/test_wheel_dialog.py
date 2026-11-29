@@ -152,8 +152,11 @@ class TestRotulos:
     def test_nenhum_comportamento_continuo_fica_sem_nome(self):
         """Um comportamento novo precisa entrar nos modos do editor."""
         from logitune.actions.binding import STATEFUL_WHEEL_ACTIONS
+        from logitune.ui.wheel_dialog import _MODOS, WHEEL_MODE_OF
 
-        assert STATEFUL_WHEEL_ACTIONS == {"window.switch_apps"}, (
-            "surgiu um comportamento contínuo novo: dê um modo a ele em "
-            "wheel_dialog, senão o resumo mostra o id cru"
+        sem_modo = STATEFUL_WHEEL_ACTIONS - set(WHEEL_MODE_OF)
+        assert not sem_modo, (
+            f"comportamento contínuo sem modo: {sorted(sem_modo)} — dê um modo a "
+            f"ele em wheel_dialog, senão o resumo mostra o id cru"
         )
+        assert set(WHEEL_MODE_OF.values()) <= set(_MODOS)

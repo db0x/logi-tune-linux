@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from logitune import config as config_module
 from logitune.actions import ActionError, ResolvedAction, UnknownAction, resolve
 from logitune.actions.backends import keys as keys_backend
+from logitune.actions.binding import WHEEL_OFF
 from logitune.actions.gestures import Feedback, Gesture, GestureRecognizer
 from logitune.actions.power import BatteryGate
 from logitune.actions.switcher import AppSwitcher, DetentCounter
@@ -306,7 +307,7 @@ class Daemon:
             return
 
         desejado = settings.wheel_binding()
-        if desejado.is_empty:
+        if not desejado.diverts:
             self._wheel = None
             self._switcher.cancel()
             if self._wheel_diverted:
@@ -355,6 +356,10 @@ class Daemon:
 
         detents = self._detents.feed(event.delta)
         if detents == 0:
+            return
+
+        if self._wheel.stateful == WHEEL_OFF:
+            # Desligada: desviada só para não rolar, e o giro morre aqui.
             return
 
         if self._wheel.stateful == "window.switch_apps":

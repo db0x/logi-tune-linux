@@ -26,7 +26,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from logitune.actions import Binding, UnknownAction, resolve  # noqa: E402
-from logitune.actions.binding import WheelBinding  # noqa: E402
+from logitune.actions.binding import WHEEL_OFF, WHEEL_SCROLL, WheelBinding  # noqa: E402
 from logitune.i18n import _  # noqa: E402
 from logitune.ui.action_picker import ActionPicker  # noqa: E402
 
@@ -35,8 +35,13 @@ logger = logging.getLogger(__name__)
 #: O comportamento contínuo que a roda sabe fazer hoje.
 _ALTERNADOR = "window.switch_apps"
 
-#: Os modos, na ordem em que aparecem. O primeiro é o de fábrica.
-_MODOS = ("scroll", "actions", "switch")
+#: Os modos, na ordem em que aparecem. No global o primeiro é o de fábrica;
+#: num perfil vem antes "como o global", que é não ter valor próprio.
+_MODOS = ("scroll", "actions", "switch", "off")
+_MODOS_DE_PERFIL = ("global", *_MODOS)
+
+#: Que modo cada valor gravado representa.
+WHEEL_MODE_OF = {_ALTERNADOR: "switch", WHEEL_OFF: "off", WHEEL_SCROLL: "scroll"}
 
 
 def mode_label(modo: str) -> str:
@@ -49,6 +54,8 @@ def mode_label(modo: str) -> str:
         "scroll": _("Scroll sideways"),
         "actions": _("An action for each direction"),
         "switch": _("Switch applications"),
+        "off": _("Off"),
+        "global": _("Same as Global"),
     }[modo]
 
 
@@ -94,12 +101,19 @@ class WheelDialog(Adw.Dialog):
     def _binding(self) -> WheelBinding:
         return WheelBinding.parse(self._read())
 
+    @property
+    def _modos(self) -> tuple[str, ...]:
+        return _MODOS_DE_PERFIL if self._profile else _MODOS
+
     def _modo(self, vinculo: WheelBinding) -> str:
         if vinculo.stateful:
-            return "switch"
+            return WHEEL_MODE_OF.get(vinculo.stateful, "switch")
         if vinculo.up is not None or vinculo.down is not None:
             return "actions"
-        return self._modo_escolhido or "scroll"
+        if self._modo_escolhido:
+            return self._modo_escolhido
+        # Num perfil, nada gravado é seguir o global, não rolar.
+        return "global" if self._profile else "scroll"
 
     def _rebuild(self) -> None:
         # A Adw.PreferencesPage não remove grupos por API pública, então a
@@ -132,10 +146,10 @@ class WheelDialog(Adw.Dialog):
         )
         combo = Adw.ComboRow(title=_("Mode"))
         modelo = Gtk.StringList()
-        for valor in _MODOS:
+        for valor in self._modos:
             modelo.append(mode_label(valor))
         combo.set_model(modelo)
-        combo.set_selected(_MODOS.index(modo))
+        combo.set_selected(self._modos.index(modo))
         combo.connect("notify::selected", self._on_mode_changed)
         grupo.add(combo)
         self._page.add(grupo)
@@ -171,6 +185,19 @@ class WheelDialog(Adw.Dialog):
                         "The chosen window comes forward once the wheel stops. "
                         "How long it waits is under Thumb wheel, in the main "
                         "window."
+                    ),
+                )
+            )
+            self._page.add(aviso)
+        elif modo == "off":
+            aviso = Adw.PreferencesGroup()
+            aviso.add(
+                Adw.ActionRow(
+                    title=_("The wheel does nothing"),
+                    subtitle=_(
+                        "It neither scrolls nor fires an action while this "
+                        "applies. When the service is not running, it scrolls "
+                        "sideways again."
                     ),
                 )
             )
@@ -213,12 +240,18 @@ class WheelDialog(Adw.Dialog):
     # -- edição --------------------------------------------------------
 
     def _on_mode_changed(self, row: Adw.ComboRow, _param) -> None:
-        modo = _MODOS[row.get_selected()]
+        modo = self._modos[row.get_selected()]
         if modo == self._modo(self._binding()):
             return
         self._modo_escolhido = modo
-        if modo == "scroll":
+        if modo == "global":
             self._write(None)
+        elif modo == "scroll":
+            # No global, rolar é o de fábrica e não precisa de valor. Num
+            # perfil precisa: sem ele o perfil herdaria o que o global faz.
+            self._write(WHEEL_SCROLL if self._profile else None)
+        elif modo == "off":
+            self._write(WHEEL_OFF)
         elif modo == "switch":
             self._write(_ALTERNADOR)
         else:

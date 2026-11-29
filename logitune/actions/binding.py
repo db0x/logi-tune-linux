@@ -98,7 +98,16 @@ class ButtonBinding:
 #: Comportamentos da roda que guardam estado entre um giro e o outro, e por
 #: isso não podem ser descritos como duas ações independentes. O alternador de
 #: aplicativos é o caso: ele segura o Alt enquanto a roda gira.
-STATEFUL_WHEEL_ACTIONS = frozenset({"window.switch_apps"})
+#: A roda desviada e ignorada: não rola nem dispara nada. O firmware não tem
+#: "desligar" — a 0x2150 só sabe desviar e inverter —, então desligar é desviar
+#: para o daemon e não fazer nada com o giro.
+WHEEL_OFF = "wheel.off"
+#: Rolagem lateral nativa, dita explicitamente. Num perfil, a ausência de valor
+#: quer dizer "como o global"; sem este valor um perfil não teria como voltar
+#: à rolagem quando o global usa a roda para outra coisa.
+WHEEL_SCROLL = "wheel.scroll"
+
+STATEFUL_WHEEL_ACTIONS = frozenset({"window.switch_apps", WHEEL_OFF, WHEEL_SCROLL})
 
 
 @dataclass(frozen=True)
@@ -119,6 +128,11 @@ class WheelBinding:
     @property
     def is_empty(self) -> bool:
         return self.up is None and self.down is None and self.stateful is None
+
+    @property
+    def diverts(self) -> bool:
+        """Se a roda precisa ser desviada para o daemon."""
+        return not self.is_empty and self.stateful != WHEEL_SCROLL
 
     def for_direction(self, delta: int) -> Binding | None:
         return self.up if delta > 0 else self.down

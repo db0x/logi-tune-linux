@@ -76,7 +76,9 @@ def _describe_wheel(raw) -> str:
         return _("Unknown action: {}").format(raw)
     if roda.stateful == "window.switch_apps":
         return _("Switch applications")
-    if roda.is_empty:
+    if roda.stateful == "wheel.off":
+        return _("off")
+    if roda.is_empty or roda.stateful == "wheel.scroll":
         return _("Scroll sideways")
     return _("An action for each direction")
 

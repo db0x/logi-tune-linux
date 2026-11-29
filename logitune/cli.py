@@ -596,7 +596,13 @@ def _diagnostico() -> list[tuple[bool, str, str]]:
             roda = dispositivos[0].thumbwheel
             if roda is not None:
                 desviada = roda.get_state().diverted
-                configurada = not config_module.load().default.wheel_binding().is_empty
+                # Qualquer perfil pode desviar a roda (desligá-la num jogo, por
+                # exemplo), e o desvio vale enquanto ele estiver na frente.
+                carregada = config_module.load()
+                configurada = any(
+                    ajustes.merged_with(carregada.default).wheel_binding().diverts
+                    for ajustes in [carregada.default, *(p.settings for p in carregada.profiles)]
+                )
                 if not desviada:
                     detalhe, ok = _("scrolling normally"), True
                 elif configurada:
