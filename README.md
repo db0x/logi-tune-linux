@@ -123,6 +123,23 @@ out and back in, for `/dev/uinput` access and the GNOME extension. Then:
 logitune doctor
 ```
 
+**Other users on the same computer.** The package is installed system-wide:
+the commands, the udev rule, the service unit, the menu entry and the GNOME
+extension are there for every account, and the udev rule gives the mouse to
+whoever is logged in at the computer. What the script sets up only for the
+account that ran it is the service, the extension being switched on, and the
+source in `~/.local/share`. Another user does not run the script again; they
+only switch on their own service and, on GNOME, the extension, then log out
+and back in once:
+
+```bash
+systemctl --user enable --now logitune-daemon
+gnome-extensions enable logi-tune-linux@renangraciano.github.io
+```
+
+Each account keeps its own profiles in `~/.config/logitune`. Updates go
+through the account that installed it, by running the script again.
+
 To remove it, with a question before deleting the source or your settings:
 
 ```bash

@@ -12,6 +12,7 @@ import logging
 import select
 import signal
 import sys
+import time
 from dataclasses import dataclass
 
 from logitune import config as config_module
@@ -34,6 +35,11 @@ logger = logging.getLogger(__name__)
 #: Teto de relatórios processados por acordada do ``select``. Existe para que
 #: um dispositivo com muito tráfego não impeça o laço de olhar o foco.
 _MAX_REPORTS_PER_CYCLE = 256
+
+#: Espera entre o receptor dizer que o mouse voltou e reaplicar o perfil. Logo
+#: ao reconectar o mouse ainda recusa comandos; um segundo bastou em todas as
+#: medições, e ninguém nota o atraso.
+_REAPPLY_DELAY = 1.0
 
 
 def apply_settings(device: LogitechDevice, settings: Settings) -> list[str]:
@@ -128,6 +134,8 @@ class Daemon:
         #: O que a roda do polegar faz no perfil ativo.
         self._wheel = None
         self._wheel_diverted = False
+        #: Quando reaplicar o perfil depois de o mouse reconectar.
+        self._reapply_at: float | None = None
         self._switcher = AppSwitcher(idle_ms=config.switcher_idle_ms)
         #: Junta as unidades de giro em detents; a proporção sai do
         #: próprio dispositivo em _setup_wheel.
@@ -366,6 +374,38 @@ class Daemon:
         for _ in range(min(abs(detents), 8)):
             self._run(acao)
 
+    # -- reconexão -----------------------------------------------------
+
+    def _on_connection(self, conexao) -> None:
+        """O receptor avisou que o mouse caiu ou voltou.
+
+        Ao voltar — ligado de novo, acordado de uma noite de sono, de volta de
+        outro computador — o mouse esqueceu DPI, roda do polegar e botões
+        desviados. O perfil é reaplicado um instante depois, quando ele já
+        aceita comandos.
+        """
+        if not conexao.linked:
+            logger.info("o mouse desconectou")
+            self._reapply_at = None
+            # Nenhum "soltou" vai chegar de um mouse desligado: nem para uma
+            # tecla segura por um botão, nem para o Alt do alternador.
+            self._release_held()
+            self._switcher.cancel()
+            self._recognizer.reset()
+            return
+        logger.info("o mouse reconectou; reaplicando o perfil")
+        self._reapply_at = time.monotonic() + _REAPPLY_DELAY
+
+    def _reapply(self) -> None:
+        """Aplica o perfil de novo, como se fosse a primeira vez."""
+        # O mouse esqueceu os desvios: a nossa lista diria que já estão feitos
+        # e nada seria refeito. O mesmo para o nome do perfil, que faria o
+        # _apply_for_window achar que não há nada a mudar.
+        self._diverted.clear()
+        self._wheel_diverted = False
+        self.state.profile_name = ""
+        self._apply_for_window(self.focus.current())
+
     def _release_held(self) -> None:
         """Solta tudo o que algum botão estava segurando."""
         # _release tira o botão de _held, então não dá para iterar sobre ele.
@@ -503,6 +543,11 @@ class Daemon:
             if notification is None:
                 return
 
+            conexao = self.listener.as_connection_event(notification)
+            if conexao is not None:
+                self._on_connection(conexao)
+                continue
+
             giro = self.listener.as_thumbwheel_event(notification)
             if giro is not None:
                 self._handle_wheel(giro)
@@ -577,6 +622,9 @@ class Daemon:
                     for p in (
                         self._recognizer.next_deadline(),
                         self._switcher.next_deadline(),
+                        None
+                        if self._reapply_at is None
+                        else max(0.0, self._reapply_at - time.monotonic()),
                     )
                     if p is not None
                 ]
@@ -596,12 +644,22 @@ class Daemon:
                 # Confirma a escolha do alternador quando a roda para.
                 self._switcher.tick()
 
-                if focus_fd is not None and focus_fd in ready:
-                    if self.focus.drain_events():
-                        self._apply_for_window(self.focus.current())
+                # Um mouse que caiu no meio de uma conversa responde com erro.
+                # Isso é passageiro e não pode derrubar o daemon — antes
+                # derrubava, e só o reinício pelo systemd salvava o perfil.
+                try:
+                    if self._reapply_at is not None and time.monotonic() >= self._reapply_at:
+                        self._reapply_at = None
+                        self._reapply()
 
-                if device_fd in ready:
-                    self._handle_device_event()
+                    if focus_fd is not None and focus_fd in ready:
+                        if self.focus.drain_events():
+                            self._apply_for_window(self.focus.current())
+
+                    if device_fd in ready:
+                        self._handle_device_event()
+                except (HidppError, NoResponse) as exc:
+                    logger.warning("o mouse não respondeu: %s", exc)
         finally:
             self.restore()
             self.focus.close()

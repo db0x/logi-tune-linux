@@ -39,6 +39,12 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Fixed
 
+- **Settings come back after the mouse reconnects.** Waking from sleep,
+  switching back from another computer or being switched off and on makes the
+  mouse forget its DPI, thumb wheel setting and diverted buttons. The daemon
+  now notices the receiver's connection notice and reapplies the profile.
+  Switching the mouse off used to crash the daemon, which only systemd's
+  restart hid.
 - The description of the keyboard shortcut action was not translatable.
 - The test suite no longer depends on the session language: it failed on a
   German or Portuguese machine with the catalogues compiled.
