@@ -11,7 +11,10 @@
 # end up with is the one you are looking at in the editor.
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
+# From the script's own location, not the current directory: install.sh runs
+# this from wherever the user happened to be, usually their home, where
+# "git rev-parse --show-toplevel" fails with "not a git repository".
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
 
 pull=0

@@ -127,7 +127,7 @@ install_package() {
   # when something fails, so it goes to a log. sudo asks for the password on
   # the terminal itself, so the prompt still shows.
   info "building the package and installing it with apt (sudo) …"
-  if ! "$DEST/scripts/build-and-install.sh" >"$log" 2>&1; then
+  if ! (cd "$DEST" && scripts/build-and-install.sh) >"$log" 2>&1; then
     tail -n 25 "$log" >&2
     die "the build or the installation failed; the full log is in $log"
   fi
