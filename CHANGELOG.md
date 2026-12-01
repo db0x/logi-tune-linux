@@ -12,6 +12,10 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Added
 
+- **Haptic feedback on the thumb wheel** (`"wheel_haptics": true`), per
+  profile: a short tick for each notch while the wheel switches applications
+  or fires actions, at most one every 45 ms and sent without waiting for the
+  mouse's reply.
 - **Switch the thumb wheel off** (`"thumbwheel": "wheel.off"`), globally or
   per profile — for a game that has no use for it.
 - **Always show the top bar icon** (optional, in the extension's settings).

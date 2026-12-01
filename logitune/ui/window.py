@@ -789,13 +789,27 @@ class LogituneWindow(Adw.ApplicationWindow):
             self._store.update(aplicar)
             self._refresh_wheel()
 
+        def ler_haptica():
+            config = self._store.load()
+            proprio = self._edited_settings(config).wheel_haptics
+            herdado = config.default.wheel_haptics if self._profile_index is not None else None
+            return proprio, herdado
+
+        def gravar_haptica(ligado: bool) -> None:
+            def aplicar(config) -> None:
+                self._edited_settings(config).wheel_haptics = ligado
+
+            self._store.update(aplicar)
+
         config = self._store.load()
+        tem_motor = self._device is not None and self._device.haptic is not None
         WheelDialog(
             ler,
             gravar,
             profile=(
                 None if self._profile_index is None else self._profile_label(config)
             ),
+            haptics=(ler_haptica, gravar_haptica) if tem_motor else None,
         ).present(self)
 
     def _clear_wheel(self) -> None:

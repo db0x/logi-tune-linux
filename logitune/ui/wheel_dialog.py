@@ -62,7 +62,7 @@ def mode_label(modo: str) -> str:
 class WheelDialog(Adw.Dialog):
     """Edita o que a roda do polegar faz, com o mesmo catálogo dos botões."""
 
-    def __init__(self, read, write, *, profile: str | None = None) -> None:
+    def __init__(self, read, write, *, profile: str | None = None, haptics=None) -> None:
         super().__init__()
         self.set_title(_("Thumb wheel"))
         self.set_content_width(520)
@@ -71,6 +71,9 @@ class WheelDialog(Adw.Dialog):
         self._read = read
         self._write = write
         self._profile = profile
+        #: ``(ler, gravar)`` do toque háptico por detent, ou ``None`` quando o
+        #: mouse não tem motor. ``ler`` devolve ``(próprio, herdado)``.
+        self._haptics = haptics
         #: O modo que a pessoa escolheu, quando ele ainda não dá para deduzir
         #: do que está gravado. "Uma ação por sentido" começa sem ação
         #: nenhuma, e sem esta lembrança a configuração vazia se leria como
@@ -189,7 +192,10 @@ class WheelDialog(Adw.Dialog):
                 )
             )
             self._page.add(aviso)
-        elif modo == "off":
+        if self._haptics is not None and modo in ("actions", "switch"):
+            self._page.add(self._haptics_group())
+
+        if modo == "off":
             aviso = Adw.PreferencesGroup()
             aviso.add(
                 Adw.ActionRow(
@@ -202,6 +208,32 @@ class WheelDialog(Adw.Dialog):
                 )
             )
             self._page.add(aviso)
+
+    def _haptics_group(self) -> Adw.PreferencesGroup:
+        """Um toque por detent, só nos modos em que a roda está desviada.
+
+        Na rolagem lateral a roda não passa pelo daemon, então não há onde
+        tocar; desligada, não há detent para sentir.
+        """
+        ler, gravar = self._haptics
+        proprio, herdado = ler()
+        explicacao = _(
+            "A short tick for each notch, so the smooth wheel feels as if it "
+            "clicks."
+        )
+        linha = Adw.SwitchRow(
+            title=_("Haptic feedback"),
+            subtitle=(
+                _("{}  ·  inherited from Global").format(explicacao)
+                if self._profile and proprio is None
+                else explicacao
+            ),
+            active=bool(herdado if proprio is None else proprio),
+        )
+        linha.connect("notify::active", lambda r, _p: gravar(r.get_active()))
+        grupo = Adw.PreferencesGroup()
+        grupo.add(linha)
+        return grupo
 
     def _make_row(self, titulo: str, binding, definir, limpar) -> Adw.ActionRow:
         row = Adw.ActionRow(

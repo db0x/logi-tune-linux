@@ -104,6 +104,7 @@ def describe_changes(default: Settings, profile: Settings) -> list[str]:
         (_("Invert wheel direction"), default.invert_scroll, efetivo.invert_scroll),
         (_("High-resolution scrolling"), default.hires_scroll, efetivo.hires_scroll),
         (_("Invert the thumb wheel"), default.invert_thumb, efetivo.invert_thumb),
+        (_("Haptic feedback"), default.wheel_haptics, efetivo.wheel_haptics),
     ):
         if depois is not None and depois != antes:
             linhas.append(_("{}: {}").format(rotulo, _on_off(depois)))

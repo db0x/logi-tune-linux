@@ -645,6 +645,22 @@ where a stray roll would only get in the way:
 The firmware has no "off" for the thumb wheel, so this diverts it to the
 daemon and ignores the rolling; with the service stopped it scrolls again.
 
+On a mouse with a haptic motor, the wheel can tick under your thumb for each
+notch, which gives the smooth wheel the feel of a clicking one. It is the
+*Haptic feedback* switch in the thumb wheel editor, or per profile:
+
+```json
+"thumbwheel": "window.switch_apps", "wheel_haptics": true
+```
+
+It works while the wheel is diverted — switching applications or firing an
+action per direction — since only then does the rolling pass through the
+daemon. A fast roll gives a steady texture rather than one tick per notch:
+each command takes about 22 ms through the Bolt receiver, so ticks are at
+least 45 ms apart, and they are sent without waiting for the reply so the
+action of the roll is never held up. *Silence haptics below* applies here as
+well.
+
 Each profile can set its own mode, and one that sets none follows the global
 setting — shown as *inherited from Global* in the app. For a profile to
 scroll sideways while the global setting switches applications, it says so

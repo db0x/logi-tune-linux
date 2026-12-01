@@ -57,6 +57,9 @@ class Settings:
     invert_scroll: bool | None = None
     hires_scroll: bool | None = None
     invert_thumb: bool | None = None
+    #: Um toque do motor háptico a cada detent da roda do polegar, quando ela
+    #: está desviada (ações ou alternador). ``None`` num perfil segue o global.
+    wheel_haptics: bool | None = None
     #: Remapeamentos, de CID de origem para CID de destino.
     #: As chaves são strings hexadecimais ("0x0053") para o JSON ficar legível.
     buttons: dict[str, str] = field(default_factory=dict)

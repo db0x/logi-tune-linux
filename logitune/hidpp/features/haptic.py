@@ -102,3 +102,15 @@ class Haptic(Feature):
             )
         response = self._call(_PLAY_WAVEFORM, bytes([waveform]))
         return response[0] if response else waveform
+
+    def play_nowait(self, waveform: int) -> None:
+        """Toca um padrão sem esperar a confirmação do dispositivo.
+
+        Para toques em sequência rápida, como um por detent da roda do
+        polegar, onde esperar a resposta de cada um atrasaria o seguinte.
+        """
+        if not MIN_WAVEFORM <= waveform <= MAX_WAVEFORM:
+            raise ValueError(
+                f"waveform fora da faixa aceita ({MIN_WAVEFORM}–{MAX_WAVEFORM}): {waveform}"
+            )
+        self.device.send(self.FEATURE_ID, _PLAY_WAVEFORM, bytes([waveform]))

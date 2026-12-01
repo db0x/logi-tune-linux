@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 12:15+0100\n"
+"POT-Creation-Date: 2026-11-29 12:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -383,7 +383,7 @@ msgstr ""
 msgid "drag right"
 msgstr ""
 
-#: logitune/actions/spec.py:57 logitune/ui/window.py:1249
+#: logitune/actions/spec.py:57 logitune/ui/window.py:1263
 msgid "System"
 msgstr ""
 
@@ -604,7 +604,7 @@ msgid "{} cannot be diverted."
 msgstr ""
 
 #: logitune/cli.py:322 logitune/daemon/summary.py:95
-#: logitune/daemon/summary.py:109 logitune/daemon/summary.py:126
+#: logitune/daemon/summary.py:110 logitune/daemon/summary.py:127
 msgid "{}: {}"
 msgstr ""
 
@@ -994,7 +994,7 @@ msgstr ""
 msgid "high-resolution scrolling"
 msgstr ""
 
-#: logitune/cli.py:1108 logitune/ui/window.py:1457
+#: logitune/cli.py:1108 logitune/ui/window.py:1471
 msgid "invert the thumb wheel"
 msgstr ""
 
@@ -1135,17 +1135,17 @@ msgstr ""
 
 #: logitune/daemon/summary.py:45 logitune/daemon/summary.py:61
 #: logitune/daemon/summary.py:76 logitune/ui/button_dialog.py:199
-#: logitune/ui/wheel_dialog.py:238 logitune/ui/window.py:759
-#: logitune/ui/window.py:772 logitune/ui/window.py:830
+#: logitune/ui/wheel_dialog.py:270 logitune/ui/window.py:759
+#: logitune/ui/window.py:772 logitune/ui/window.py:844
 msgid "Unknown action: {}"
 msgstr ""
 
-#: logitune/daemon/summary.py:47 logitune/ui/window.py:822
-#: logitune/ui/window.py:972
+#: logitune/daemon/summary.py:47 logitune/ui/window.py:836
+#: logitune/ui/window.py:986
 msgid "Button default"
 msgstr ""
 
-#: logitune/daemon/summary.py:50 logitune/ui/window.py:825
+#: logitune/daemon/summary.py:50 logitune/ui/window.py:839
 msgid "{} gestures: {}"
 msgstr ""
 
@@ -1189,17 +1189,21 @@ msgstr ""
 msgid "Invert the thumb wheel"
 msgstr ""
 
-#: logitune/daemon/summary.py:116 logitune/daemon/summary.py:123
+#: logitune/daemon/summary.py:107 logitune/ui/wheel_dialog.py:225
+msgid "Haptic feedback"
+msgstr ""
+
+#: logitune/daemon/summary.py:117 logitune/daemon/summary.py:124
 msgid "{} → {}"
 msgstr ""
 
-#: logitune/daemon/summary.py:126 logitune/ui/wheel_dialog.py:67
-#: logitune/ui/wheel_dialog.py:91 logitune/ui/wheel_dialog.py:129
-#: logitune/ui/window.py:1135
+#: logitune/daemon/summary.py:127 logitune/ui/wheel_dialog.py:67
+#: logitune/ui/wheel_dialog.py:94 logitune/ui/wheel_dialog.py:132
+#: logitune/ui/window.py:1149
 msgid "Thumb wheel"
 msgstr ""
 
-#: logitune/daemon/summary.py:130
+#: logitune/daemon/summary.py:131
 msgid "… and {} more"
 msgstr ""
 
@@ -1343,19 +1347,19 @@ msgstr ""
 msgid "NAME"
 msgstr ""
 
-#: logitune/ui/button_dialog.py:79 logitune/ui/wheel_dialog.py:87
+#: logitune/ui/button_dialog.py:79 logitune/ui/wheel_dialog.py:90
 msgid "in “{}”"
 msgstr ""
 
-#: logitune/ui/button_dialog.py:79 logitune/ui/wheel_dialog.py:87
+#: logitune/ui/button_dialog.py:79 logitune/ui/wheel_dialog.py:90
 msgid "this mouse"
 msgstr ""
 
-#: logitune/ui/button_dialog.py:105 logitune/ui/wheel_dialog.py:131
+#: logitune/ui/button_dialog.py:105 logitune/ui/wheel_dialog.py:134
 msgid "Applies only while “{}” is in front"
 msgstr ""
 
-#: logitune/ui/button_dialog.py:107 logitune/ui/wheel_dialog.py:133
+#: logitune/ui/button_dialog.py:107 logitune/ui/wheel_dialog.py:136
 msgid "Applies whenever no profile takes over"
 msgstr ""
 
@@ -1389,7 +1393,7 @@ msgstr ""
 msgid "On click"
 msgstr ""
 
-#: logitune/ui/button_dialog.py:151 logitune/ui/window.py:1004
+#: logitune/ui/button_dialog.py:151 logitune/ui/window.py:1018
 msgid "Gestures"
 msgstr ""
 
@@ -1398,12 +1402,12 @@ msgid ""
 "Hold the button and drag. The mouse buzzes when it recognises the direction."
 msgstr ""
 
-#: logitune/ui/button_dialog.py:178 logitune/ui/wheel_dialog.py:217
+#: logitune/ui/button_dialog.py:178 logitune/ui/wheel_dialog.py:249
 #: logitune/ui/window.py:710
 msgid "Remove"
 msgstr ""
 
-#: logitune/ui/button_dialog.py:195 logitune/ui/wheel_dialog.py:234
+#: logitune/ui/button_dialog.py:195 logitune/ui/wheel_dialog.py:266
 msgid "No action"
 msgstr ""
 
@@ -1451,56 +1455,65 @@ msgstr ""
 msgid "Same as Global"
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:141 logitune/ui/window.py:1147
+#: logitune/ui/wheel_dialog.py:144 logitune/ui/window.py:1161
 msgid "What rolling does"
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:143
+#: logitune/ui/wheel_dialog.py:146
 msgid ""
 "The wheel keeps scrolling sideways until you give it something else to do."
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:147
+#: logitune/ui/wheel_dialog.py:150
 msgid "Mode"
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:159
+#: logitune/ui/wheel_dialog.py:162
 msgid "Actions"
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:160
+#: logitune/ui/wheel_dialog.py:163
 msgid "Each notch of the wheel fires one of these."
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:164 logitune/ui/window.py:764
+#: logitune/ui/wheel_dialog.py:167 logitune/ui/window.py:764
 msgid "Roll forward"
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:172 logitune/ui/window.py:765
+#: logitune/ui/wheel_dialog.py:175 logitune/ui/window.py:765
 msgid "Roll back"
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:183
+#: logitune/ui/wheel_dialog.py:186
 msgid "Rolling walks through the open windows"
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:185
+#: logitune/ui/wheel_dialog.py:188
 msgid ""
 "The chosen window comes forward once the wheel stops. How long it waits is "
 "under Thumb wheel, in the main window."
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:196
+#: logitune/ui/wheel_dialog.py:202
 msgid "The wheel does nothing"
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:198
+#: logitune/ui/wheel_dialog.py:204
 msgid ""
 "It neither scrolls nor fires an action while this applies. When the service "
 "is not running, it scrolls sideways again."
 msgstr ""
 
-#: logitune/ui/wheel_dialog.py:211
+#: logitune/ui/wheel_dialog.py:221
+msgid "A short tick for each notch, so the smooth wheel feels as if it clicks."
+msgstr ""
+
+#: logitune/ui/wheel_dialog.py:227 logitune/ui/window.py:551
+#: logitune/ui/window.py:743 logitune/ui/window.py:899
+msgid "{}  ·  inherited from Global"
+msgstr ""
+
+#: logitune/ui/wheel_dialog.py:243
 msgid "Choose what one notch of the wheel does in this direction."
 msgstr ""
 
@@ -1636,11 +1649,6 @@ msgstr ""
 msgid "Same in every profile."
 msgstr ""
 
-#: logitune/ui/window.py:551 logitune/ui/window.py:743
-#: logitune/ui/window.py:885
-msgid "{}  ·  inherited from Global"
-msgstr ""
-
 #: logitune/ui/window.py:553
 msgid "inherited from Global"
 msgstr ""
@@ -1682,285 +1690,285 @@ msgstr ""
 msgid "Profile {} removed."
 msgstr ""
 
-#: logitune/ui/window.py:807
+#: logitune/ui/window.py:821
 msgid "The thumb wheel scrolls sideways again."
 msgstr ""
 
-#: logitune/ui/window.py:851
+#: logitune/ui/window.py:865
 msgid "Choose what “{}” does. Same button as the marker on the drawing."
 msgstr ""
 
-#: logitune/ui/window.py:892
+#: logitune/ui/window.py:906
 msgid "Go back to following Global"
 msgstr ""
 
-#: logitune/ui/window.py:894
+#: logitune/ui/window.py:908
 msgid "Back to the button default"
 msgstr ""
 
-#: logitune/ui/window.py:945
+#: logitune/ui/window.py:959
 msgid "{} is back to its default."
 msgstr ""
 
-#: logitune/ui/window.py:954
+#: logitune/ui/window.py:968
 msgid "Swap buttons with each other"
 msgstr ""
 
-#: logitune/ui/window.py:957
+#: logitune/ui/window.py:971
 msgid ""
 "Written to the mouse itself: works without the service, but only swaps one "
 "button for another button's behaviour."
 msgstr ""
 
-#: logitune/ui/window.py:1007
+#: logitune/ui/window.py:1021
 msgid ""
 "A button can carry up to seven functions: tap, double tap, hold and drag in "
 "four directions. Since nothing on screen shows which direction does what, "
 "leave this off if you prefer one function per button."
 msgstr ""
 
-#: logitune/ui/window.py:1016
+#: logitune/ui/window.py:1030
 msgid "Recognise gestures"
 msgstr ""
 
-#: logitune/ui/window.py:1017
+#: logitune/ui/window.py:1031
 msgid "Applies to buttons that have gestures configured"
 msgstr ""
 
-#: logitune/ui/window.py:1022
+#: logitune/ui/window.py:1036
 msgid ""
 "Off, every button fires its action the moment you press it. On, buttons that "
 "have gestures wait for you to release before deciding what you meant."
 msgstr ""
 
-#: logitune/ui/window.py:1036
+#: logitune/ui/window.py:1050
 msgid "Hold starts after"
 msgstr ""
 
-#: logitune/ui/window.py:1037
+#: logitune/ui/window.py:1051
 msgid "Below this, a press counts as a tap"
 msgstr ""
 
-#: logitune/ui/window.py:1041
+#: logitune/ui/window.py:1055
 msgid ""
 "In milliseconds. Hold the button longer than this and it counts as a hold "
 "instead of a tap. Raise it if holds fire when you meant to click."
 msgstr ""
 
-#: logitune/ui/window.py:1050
+#: logitune/ui/window.py:1064
 msgid "Double tap window"
 msgstr ""
 
-#: logitune/ui/window.py:1051
+#: logitune/ui/window.py:1065
 msgid "How long a second tap still counts as a double"
 msgstr ""
 
-#: logitune/ui/window.py:1055
+#: logitune/ui/window.py:1069
 msgid ""
 "In milliseconds. Lower it if two separate taps keep being read as one double "
 "tap."
 msgstr ""
 
-#: logitune/ui/window.py:1063
+#: logitune/ui/window.py:1077
 msgid "Drag threshold"
 msgstr ""
 
-#: logitune/ui/window.py:1065
+#: logitune/ui/window.py:1079
 msgid ""
 "Sensor units before a press becomes a drag. Raise it if a plain click "
 "sometimes turns into one"
 msgstr ""
 
-#: logitune/ui/window.py:1071
+#: logitune/ui/window.py:1085
 msgid ""
 "How far the mouse has to travel while the button is down before it counts as "
 "a drag. An ordinary click already moves the mouse about a hundred units, so "
 "values under that will misfire."
 msgstr ""
 
-#: logitune/ui/window.py:1086
+#: logitune/ui/window.py:1100
 msgid "No button has gestures"
 msgstr ""
 
-#: logitune/ui/window.py:1089
+#: logitune/ui/window.py:1103
 msgid ""
 "Open a button above to set them up; 'logitune actions' lists what can be "
 "assigned."
 msgstr ""
 
-#: logitune/ui/window.py:1110
+#: logitune/ui/window.py:1124
 msgid "switch gestures on"
 msgstr ""
 
-#: logitune/ui/window.py:1110
+#: logitune/ui/window.py:1124
 msgid "switch gestures off"
 msgstr ""
 
-#: logitune/ui/window.py:1137
+#: logitune/ui/window.py:1151
 msgid ""
 "Rolling it can switch applications, or fire an action for each direction. "
 "The wheel only stops scrolling sideways when you give it something else to "
 "do."
 msgstr ""
 
-#: logitune/ui/window.py:1153
+#: logitune/ui/window.py:1167
 msgid ""
 "Leave it on sideways scrolling to keep the system behaviour. Anything else "
 "takes the wheel over, and it stops scrolling."
 msgstr ""
 
-#: logitune/ui/window.py:1163
+#: logitune/ui/window.py:1177
 msgid "Silence haptics below"
 msgstr ""
 
-#: logitune/ui/window.py:1165
+#: logitune/ui/window.py:1179
 msgid ""
 "Battery percentage under which the motor stops buzzing. Zero keeps it always "
 "on"
 msgstr ""
 
-#: logitune/ui/window.py:1171
+#: logitune/ui/window.py:1185
 msgid ""
 "The motor is the hungriest part after the sensor. Below this battery "
 "percentage the gestures still work, they just stop buzzing."
 msgstr ""
 
-#: logitune/ui/window.py:1179
+#: logitune/ui/window.py:1193
 msgid "Confirm after"
 msgstr ""
 
-#: logitune/ui/window.py:1181
+#: logitune/ui/window.py:1195
 msgid ""
 "How long the switcher waits, once the wheel stops, before bringing the "
 "chosen window forward"
 msgstr ""
 
-#: logitune/ui/window.py:1188
+#: logitune/ui/window.py:1202
 msgid ""
 "In milliseconds, and the same in every profile. Too short and the window "
 "comes forward before you finish choosing; too long and the switcher feels "
 "stuck."
 msgstr ""
 
-#: logitune/ui/window.py:1204
+#: logitune/ui/window.py:1218
 msgid "Power saving"
 msgstr ""
 
-#: logitune/ui/window.py:1206
+#: logitune/ui/window.py:1220
 msgid ""
 "The haptic motor is the hungriest part after the sensor, and buzzing on "
 "every gesture has a cost."
 msgstr ""
 
-#: logitune/ui/window.py:1251
+#: logitune/ui/window.py:1265
 msgid ""
 "Session settings, not the mouse's. They apply to every pointer including the "
 "touchpad, are the same in every profile, and stay after this program is gone."
 msgstr ""
 
-#: logitune/ui/window.py:1258
+#: logitune/ui/window.py:1272
 msgid "Left-handed"
 msgstr ""
 
-#: logitune/ui/window.py:1259
+#: logitune/ui/window.py:1273
 msgid "Swaps the left and right buttons"
 msgstr ""
 
-#: logitune/ui/window.py:1264
+#: logitune/ui/window.py:1278
 msgid ""
 "Changes the whole session, so it affects the touchpad too. Written to GNOME "
 "settings, not to the mouse."
 msgstr ""
 
-#: logitune/ui/window.py:1271
+#: logitune/ui/window.py:1285
 msgid "Pointer speed"
 msgstr ""
 
-#: logitune/ui/window.py:1274
+#: logitune/ui/window.py:1288
 msgid ""
 "How far the pointer travels, applied by the session. Separate from the DPI "
 "above, which the sensor itself uses"
 msgstr ""
 
-#: logitune/ui/window.py:1280
+#: logitune/ui/window.py:1294
 msgid ""
 "From -1 (slowest) to 1 (fastest). This is the same slider GNOME Settings "
 "shows; the DPI above is the sensor itself, and the two multiply."
 msgstr ""
 
-#: logitune/ui/window.py:1290
+#: logitune/ui/window.py:1304
 msgid "Acceleration"
 msgstr ""
 
-#: logitune/ui/window.py:1301
+#: logitune/ui/window.py:1315
 msgid ""
 "Adaptive speeds the pointer up as you move faster. Flat maps movement one to "
 "one, which is what most games expect."
 msgstr ""
 
-#: logitune/ui/window.py:1315
+#: logitune/ui/window.py:1329
 msgid "swap the buttons"
 msgstr ""
 
-#: logitune/ui/window.py:1327
+#: logitune/ui/window.py:1341
 msgid "change the pointer speed"
 msgstr ""
 
-#: logitune/ui/window.py:1336
+#: logitune/ui/window.py:1350
 msgid "change the acceleration"
 msgstr ""
 
-#: logitune/ui/window.py:1346
+#: logitune/ui/window.py:1360
 msgid "Computers"
 msgstr ""
 
-#: logitune/ui/window.py:1347
+#: logitune/ui/window.py:1361
 msgid "The mouse stores three pairings and switches between them."
 msgstr ""
 
-#: logitune/ui/window.py:1353
+#: logitune/ui/window.py:1367
 msgid "connected"
 msgstr ""
 
-#: logitune/ui/window.py:1358
+#: logitune/ui/window.py:1372
 msgid "Switch"
 msgstr ""
 
-#: logitune/ui/window.py:1361
+#: logitune/ui/window.py:1375
 msgid ""
 "The mouse leaves this computer at once. Bring it back with the button "
 "underneath it, or from the other computer."
 msgstr ""
 
-#: logitune/ui/window.py:1383
+#: logitune/ui/window.py:1397
 msgid "Could not {}."
 msgstr ""
 
-#: logitune/ui/window.py:1406
+#: logitune/ui/window.py:1420
 msgid "apply the DPI"
 msgstr ""
 
-#: logitune/ui/window.py:1419
+#: logitune/ui/window.py:1433
 msgid "adjust SmartShift"
 msgstr ""
 
-#: logitune/ui/window.py:1430
+#: logitune/ui/window.py:1444
 msgid "change the wheel mode"
 msgstr ""
 
-#: logitune/ui/window.py:1439
+#: logitune/ui/window.py:1453
 msgid "change the scroll resolution"
 msgstr ""
 
-#: logitune/ui/window.py:1448
+#: logitune/ui/window.py:1462
 msgid "invert the wheel"
 msgstr ""
 
-#: logitune/ui/window.py:1477
+#: logitune/ui/window.py:1491
 msgid "Switching computer… the mouse will disconnect from here."
 msgstr ""
 
-#: logitune/ui/window.py:1480
+#: logitune/ui/window.py:1494
 msgid "switch computer"
 msgstr ""
 

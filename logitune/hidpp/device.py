@@ -254,6 +254,26 @@ class Hidpp20Device:
             index, function, params, feature_id=feature_id, report_type=report_type
         )
 
+    def send(
+        self,
+        feature_id: int,
+        function: int,
+        params: bytes = b"",
+        *,
+        report_type: ReportType = ReportType.LONG,
+    ) -> None:
+        """Manda um comando sem esperar a resposta.
+
+        Uma ida e volta pelo receptor Bolt leva uns 22 ms. Para um toque do
+        motor a cada detent da roda, esperar isso travaria o laço do daemon e a
+        roda engasgaria. A resposta chega depois e se perde sozinha: ela tem
+        software ID, então o leitor de notificações a descarta.
+        """
+        index = self.feature_index(feature_id)
+        if index is None:
+            raise FeatureNotSupported(feature_id)
+        self.transport.write(self._build_report(report_type, index, function, params))
+
     def take_stashed(self) -> bytes | None:
         """Retira o relatório mais antigo guardado durante uma requisição."""
         return self._stashed.popleft() if self._stashed else None
