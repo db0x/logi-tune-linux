@@ -136,7 +136,15 @@ class ProfileIndicator extends PanelMenu.Button {
     this._tooltip.add_child(this._tipTitle)
     this._tooltip.add_child(line)
     this._tooltip.add_child(this._tipChanges)
-    Main.layoutManager.addTopChrome(this._tooltip, { affectsInputRegion: false })
+    // GNOME 50 rejects affectsInputRegion here ("Unrecognized parameter") and
+    // the extension failed to enable. The flag only kept the tooltip out of
+    // the X11 input shape; on Wayland, and GNOME 50 has nothing else, it
+    // changes nothing, so older shells keep it and newer ones go without.
+    try {
+      Main.layoutManager.addTopChrome(this._tooltip, { affectsInputRegion: false })
+    } catch {
+      Main.layoutManager.addTopChrome(this._tooltip)
+    }
 
     this.connect('notify::hover', () => this._syncTooltip())
     this.connect('notify::visible', () => this._syncTooltip())
