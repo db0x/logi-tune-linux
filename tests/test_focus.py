@@ -63,12 +63,66 @@ class TestEscolhaDoCaminho:
 
     def test_x11_usa_o_xlib(self, monkeypatch):
         monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+        monkeypatch.setenv("XDG_CURRENT_DESKTOP", "KDE")
         escolhido = []
         monkeypatch.setattr(
             focus._X11Focus, "open", lambda self: escolhido.append(self) or True
         )
-        assert FocusWatcher().open() is True
+        watcher = FocusWatcher()
+        assert watcher.open() is True
         assert isinstance(escolhido[0], focus._X11Focus)
+        assert watcher._publisher is None, "fora do GNOME não há painel para avisar"
+
+
+class TestPainelNoGnomeSobreX11:
+    """No X11 o foco vem do servidor X; a extensão só alimenta o painel.
+
+    Antes o daemon nem falava com ela no X11, e o ícone ficava sem perfil,
+    sem mouse e sem mudanças — embora o mouse fizesse tudo certo.
+    """
+
+    @pytest.fixture
+    def watcher(self, monkeypatch):
+        monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+        monkeypatch.setenv("XDG_CURRENT_DESKTOP", "ubuntu:GNOME")
+        monkeypatch.setattr(focus._X11Focus, "open", lambda self: True)
+        abertos = []
+        monkeypatch.setattr(ShellFocus, "open", lambda self: abertos.append(self) or True)
+        monkeypatch.setattr(ShellFocus, "close", lambda self: None)
+        w = FocusWatcher()
+        assert w.open() is True
+        return w, abertos
+
+    def test_foco_continua_vindo_do_x(self, watcher):
+        w, _abertos = watcher
+        assert isinstance(w._backend, focus._X11Focus)
+
+    def test_painel_recebe_por_uma_conexao_a_parte(self, watcher):
+        w, abertos = watcher
+        (painel,) = abertos
+        assert w._publisher is painel
+        assert painel._only_publish is True
+
+    def test_perfil_mouse_e_mudancas_vao_para_o_painel(self, watcher, monkeypatch):
+        w, _abertos = watcher
+        recebidos = []
+        monkeypatch.setattr(w._publisher, "publish_profile", lambda n: recebidos.append(("perfil", n)))
+        monkeypatch.setattr(w._publisher, "publish_device", lambda n: recebidos.append(("mouse", n)))
+        monkeypatch.setattr(w._publisher, "publish_changes", lambda l: recebidos.append(("mudanças", l)))
+        w.publish_device("MX Master 4")
+        w.publish_changes(["DPI: 1600"])
+        w.publish_profile("Jogo")
+        assert recebidos == [
+            ("mouse", "MX Master 4"), ("mudanças", ["DPI: 1600"]), ("perfil", "Jogo")
+        ]
+
+    def test_wayland_usa_o_proprio_backend(self, monkeypatch):
+        monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
+        monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
+        monkeypatch.setattr(ShellFocus, "open", lambda self: True)
+        w = FocusWatcher()
+        assert w.open() is True
+        assert w._publisher is w._backend
 
 
 class TestAvisoPeloPipe:
@@ -380,6 +434,19 @@ class TestPerfilNoPainel:
         finally:
             shell.close()
             ext.parar()
+
+    def test_so_painel_sem_extensao_nao_avisa(self, barramento, caplog):
+        """No X11 os perfis funcionam sem a extensão; avisar seria alarme falso."""
+        import logging
+
+        shell = ShellFocus(only_publish=True)
+        try:
+            with caplog.at_level(logging.WARNING, logger="logitune.daemon.focus"):
+                assert shell.open()
+                _esperar_troca(shell)
+            assert not [r for r in caplog.records if "não está ativa" in r.getMessage()]
+        finally:
+            shell.close()
 
     def test_sem_extensao_nao_estoura(self, barramento):
         shell = ShellFocus()

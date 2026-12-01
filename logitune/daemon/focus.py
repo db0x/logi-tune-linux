@@ -130,6 +130,10 @@ class FocusWatcher:
 
     def __init__(self) -> None:
         self._backend: _X11Focus | ShellFocus | None = None
+        #: Quem recebe perfil, mouse e mudanças para o painel do GNOME. No
+        #: Wayland é o próprio backend; no GNOME sobre X11, uma conexão à
+        #: parte com a extensão, só para isso.
+        self._publisher: ShellFocus | None = None
 
     @staticmethod
     def session_type() -> str:
@@ -152,9 +156,23 @@ class FocusWatcher:
         if not backend.open():
             return False
         self._backend = backend
+
+        if isinstance(backend, ShellFocus):
+            self._publisher = backend
+        elif is_gnome():
+            # No X11 o foco vem direto do servidor X e não precisa da extensão.
+            # O painel precisa: sem ela o ícone não sabe perfil nem mouse.
+            # Uma extensão ausente aqui não é problema, só deixa o painel
+            # quieto — por isso sem aviso.
+            painel = ShellFocus(only_publish=True)
+            if painel.open():
+                self._publisher = painel
         return True
 
     def close(self) -> None:
+        if self._publisher is not None and self._publisher is not self._backend:
+            self._publisher.close()
+        self._publisher = None
         if self._backend is not None:
             self._backend.close()
             self._backend = None
@@ -170,20 +188,20 @@ class FocusWatcher:
         return self._backend.drain_events() if self._backend is not None else False
 
     def publish_profile(self, name: str) -> None:
-        """Avisa quem mostra o perfil ativo; no X11 ninguém mostra."""
-        publicar = getattr(self._backend, "publish_profile", None)
+        """Avisa quem mostra o perfil ativo; fora do GNOME ninguém mostra."""
+        publicar = getattr(self._publisher, "publish_profile", None)
         if publicar is not None:
             publicar(name)
 
     def publish_changes(self, linhas: list[str]) -> None:
-        """Avisa quem mostra o que o perfil muda; no X11 ninguém mostra."""
-        publicar = getattr(self._backend, "publish_changes", None)
+        """Avisa quem mostra o que o perfil muda; fora do GNOME ninguém mostra."""
+        publicar = getattr(self._publisher, "publish_changes", None)
         if publicar is not None:
             publicar(linhas)
 
     def publish_device(self, name: str) -> None:
-        """Avisa quem mostra o nome do mouse; no X11 ninguém mostra."""
-        publicar = getattr(self._backend, "publish_device", None)
+        """Avisa quem mostra o nome do mouse; fora do GNOME ninguém mostra."""
+        publicar = getattr(self._publisher, "publish_device", None)
         if publicar is not None:
             publicar(name)
 
@@ -308,7 +326,10 @@ class ShellFocus:
     religada). Por isso o nome é vigiado, e não consultado uma vez só.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, *, only_publish: bool = False) -> None:
+        #: Só alimenta o painel (GNOME sobre X11, onde o foco vem do X). Aí a
+        #: falta da extensão não desativa perfil nenhum e não merece aviso.
+        self._only_publish = only_publish
         self._read_fd: int | None = None
         self._write_fd: int | None = None
         self._lock = threading.Lock()
@@ -534,7 +555,10 @@ class ShellFocus:
     def _on_appeared(self, conn, _name, _owner) -> None:
         from gi.repository import Gio, GLib
 
-        logger.info("extensão do GNOME Shell encontrada; perfis por aplicação ativos")
+        if self._only_publish:
+            logger.info("extensão do GNOME Shell encontrada; painel ativo")
+        else:
+            logger.info("extensão do GNOME Shell encontrada; perfis por aplicação ativos")
         self._warned_missing = False
         self._extension_present = True
         # Uma extensão que acabou de (re)aparecer não sabe o mouse nem o perfil
@@ -566,7 +590,7 @@ class ShellFocus:
 
     def _on_vanished(self, _conn, _name) -> None:
         self._extension_present = False
-        if not self._warned_missing:
+        if not self._warned_missing and not self._only_publish:
             logger.warning(
                 "extensão do GNOME Shell não está ativa; perfis por aplicação "
                 "esperando por ela. Ative com: gnome-extensions enable %s",
