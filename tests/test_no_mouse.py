@@ -150,3 +150,41 @@ class TestNomeParaAExtensao:
         s._device_name = "MX Master 4"
         s._send_device()
         assert enviados == [("SetDevice", ("MX Master 4",))]
+
+
+# -- receptor desplugado com o daemon rodando ---------------------------------
+
+
+class TestDispositivoQueSome:
+    """O nó hidraw some: ler dá erro. O daemon tem de voltar a esperar."""
+
+    def test_volta_para_a_espera_em_vez_de_cair(self, monkeypatch):
+        import os
+
+        from logitune.config import Config
+        from logitune.hidpp.transport import TransportError
+
+        leitura, escrita = os.pipe()
+        os.write(escrita, b"x")  # o select vê o descritor como pronto
+        mouse = _MouseSemRecursos()
+        mouse.transport = SimpleNamespace(fileno=leitura)
+        try:
+            d = service.Daemon(Config(), mouse)
+            painel = _Painel()
+            painel.open = lambda: False
+            painel.fileno = None
+            d.focus = painel
+            d._apply_for_window = lambda _janela: None
+            monkeypatch.setattr(service.signal, "signal", lambda *_a: None)
+
+            def desplugado():
+                raise TransportError(19, "No such device")
+
+            d._handle_device_event = desplugado
+
+            assert d.run() == 1
+            assert d._running, "não foi parado por sinal: main() deve voltar a esperar"
+            assert painel.fechado
+        finally:
+            os.close(leitura)
+            os.close(escrita)

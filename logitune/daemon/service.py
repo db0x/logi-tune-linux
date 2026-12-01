@@ -712,6 +712,14 @@ class Daemon:
                         self._handle_device_event()
                 except (HidppError, NoResponse) as exc:
                     logger.warning("o mouse não respondeu: %s", exc)
+                except OSError as exc:
+                    # O nó hidraw sumiu: receptor desplugado, Bluetooth caiu.
+                    # Não é passageiro como um erro HID++. Antes isto derrubava
+                    # o daemon, o painel dizia "serviço parado" até o systemd
+                    # reiniciar; agora main() volta a esperar o mouse e o
+                    # painel diz logo que ele falta.
+                    logger.error("o dispositivo desapareceu: %s", exc)
+                    return 1
         finally:
             try:
                 self.restore()

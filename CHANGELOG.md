@@ -57,7 +57,9 @@ changes; they are always called out under **Changed** with a migration note.
   not running. It now looks for the mouse every three seconds, goes back to
   waiting if the receiver disappears, and tells the panel, which strikes the
   mouse icon through in red and says *No Logitech mouse found* — also while
-  the mouse is switched off or asleep.
+  the mouse is switched off or asleep. Unplugging the receiver or losing a
+  Bluetooth link used to crash the daemon instead; it now goes straight back
+  to waiting.
 - **A profile can scroll with the thumb wheel again** when the global setting
   uses it for something else. Picking *Scroll sideways* in a profile used to
   save nothing, which means "same as Global", so the profile kept the
