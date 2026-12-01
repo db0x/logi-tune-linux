@@ -49,6 +49,10 @@ _REAPPLY_DELAY = 1.0
 #: regular em vez de uma fila que chega atrasada.
 _WHEEL_TICK_INTERVAL = 0.045
 
+#: Sem mouse, de quanto em quanto tempo procurar de novo. Achar um mouse
+#: custa uma varredura do /dev/hidraw e um ping, barato o bastante.
+_DEVICE_POLL = 3.0
+
 
 def apply_settings(device: LogitechDevice, settings: Settings) -> list[str]:
     """Aplica o que o perfil pede. Devolve a lista do que mudou de fato."""
@@ -425,6 +429,9 @@ class Daemon:
         if not conexao.linked:
             logger.info("o mouse desconectou")
             self._reapply_at = None
+            # O painel diz "nenhum mouse" em vez de seguir mostrando um perfil
+            # que nada está aplicando.
+            self.focus.publish_device("")
             # Nenhum "soltou" vai chegar de um mouse desligado: nem para uma
             # tecla segura por um botão, nem para o Alt do alternador.
             self._release_held()
@@ -442,6 +449,7 @@ class Daemon:
         self._diverted.clear()
         self._wheel_diverted = False
         self.state.profile_name = ""
+        self.focus.publish_device(self.device.name)
         self._apply_for_window(self.focus.current())
 
     def _release_held(self) -> None:
@@ -705,7 +713,13 @@ class Daemon:
                 except (HidppError, NoResponse) as exc:
                     logger.warning("o mouse não respondeu: %s", exc)
         finally:
-            self.restore()
+            try:
+                self.restore()
+            except OSError as exc:
+                # O receptor já se foi: não há o que restaurar nele, e o resto
+                # da limpeza (a conexão com o painel, as teclas seguras)
+                # precisa acontecer mesmo assim.
+                logger.debug("nada a restaurar, o dispositivo sumiu: %s", exc)
             self.focus.close()
             keys_backend.close()
 
@@ -745,16 +759,65 @@ def main(argv: list[str] | None = None) -> int:
 
     config = config_module.load()
 
-    devices = discover_devices()
-    if not devices:
-        logger.error("nenhum mouse Logitech encontrado")
-        return 2
+    # Sem mouse o serviço espera em vez de sair. Saindo, o systemd o
+    # reiniciava a cada cinco segundos, o journal enchia, e o painel do GNOME
+    # dizia "serviço parado" quando o que faltava era o mouse.
+    while True:
+        devices = wait_for_device()
+        if devices is None:
+            return 0
+        daemon = Daemon(config, devices[0])
+        try:
+            codigo = daemon.run()
+        finally:
+            close_devices(devices)
+        if not daemon._running:
+            # Parado por sinal: é para sair mesmo.
+            return codigo
+        # O receptor sumiu (desplugado, hub do monitor dormiu): volta a esperar.
+        logger.info("o mouse sumiu; esperando ele voltar")
+        config = config_module.load()
 
-    daemon = Daemon(config, devices[0])
+
+def wait_for_device(poll: float = _DEVICE_POLL) -> list[LogitechDevice] | None:
+    """Espera um mouse Logitech aparecer. ``None`` se pedirem para parar.
+
+    Enquanto espera, diz ao painel do GNOME que não há mouse, para ele mostrar
+    isso em vez de "serviço parado".
+    """
+    import threading
+
+    devices = _discover()
+    if devices:
+        return devices
+
+    parar = threading.Event()
+    signal.signal(signal.SIGINT, lambda *_a: parar.set())
+    signal.signal(signal.SIGTERM, lambda *_a: parar.set())
+
+    painel = FocusWatcher()
+    painel.open()
+    painel.publish_device("")
+    painel.publish_changes([])
+    painel.publish_profile("")
+    logger.warning("nenhum mouse Logitech encontrado; esperando um aparecer")
     try:
-        return daemon.run()
+        while not parar.wait(poll):
+            devices = _discover()
+            if devices:
+                logger.info("mouse encontrado: %s", devices[0].name)
+                return devices
+        return None
     finally:
-        close_devices(devices)
+        painel.close()
+
+
+def _discover() -> list[LogitechDevice]:
+    try:
+        return discover_devices()
+    except (OSError, HidppError, NoResponse) as exc:
+        logger.debug("procura por mouse falhou: %s", exc)
+        return []
 
 
 if __name__ == "__main__":

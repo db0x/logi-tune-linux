@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: logi-tune-linux 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 12:22+0100\n"
+"POT-Creation-Date: 2026-12-01 17:04+0100\n"
 "PO-Revision-Date: 2026-11-28 11:26+0100\n"
 "Last-Translator: Thomas Schwerdt\n"
 "Language-Team: Deutsch\n"
@@ -1581,6 +1581,7 @@ msgid "Checking the connected Logitech devices."
 msgstr "Die angeschlossenen Logitech-Geräte werden geprüft."
 
 #: logitune/ui/window.py:110
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:179
 msgid "No Logitech mouse found"
 msgstr "Keine Logitech-Maus gefunden"
 
@@ -2089,27 +2090,27 @@ msgstr "Computer wird gewechselt … die Maus trennt sich von diesem Computer."
 msgid "switch computer"
 msgstr "Wechseln des Computers"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:109
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:110
 msgid "Logi Tune Linux profile"
 msgstr "Logi-Tune-Linux-Profil"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:113
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:114
 msgid "Open settings"
 msgstr "Konfiguration öffnen"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:161
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:176
 msgid "The Logi Tune Linux service is not running"
 msgstr "Der Logi-Tune-Linux-Dienst läuft nicht"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:168
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:186
 msgid "Desktop"
 msgstr "Desktop"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:211
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:229
 msgid "Logi Tune Linux not found"
 msgstr "Logi Tune Linux nicht gefunden"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:212
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:230
 msgid "The logitune-gui command is not installed or not on the path."
 msgstr "Der Befehl logitune-gui ist nicht installiert oder nicht im Suchpfad."
 

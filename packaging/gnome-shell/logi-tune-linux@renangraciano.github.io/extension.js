@@ -25,7 +25,8 @@
 //   GetFocus() -> (wm_class, wm_class_instance, title)
 //   signal FocusChanged(wm_class, wm_class_instance, title)
 //   ShowProfile(name)  — empty name: the default profile, show nothing
-//   SetDevice(name)    — the mouse's name, the tooltip's first line
+//   SetDevice(name)    — the mouse's name, the tooltip's first line; an empty
+//                        name means the daemon runs but no mouse is connected
 //   ShowChanges(lines) — what the profile changes from the default, already
 //                        translated by the daemon, one entry per line
 //   property Version (u) — bumped when the interface changes
@@ -37,6 +38,7 @@ import GObject from 'gi://GObject'
 import St from 'gi://St'
 import Shell from 'gi://Shell'
 import Clutter from 'gi://Clutter'
+import Cairo from 'cairo'
 
 import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js'
 import * as Main from 'resource:///org/gnome/shell/ui/main.js'
@@ -92,6 +94,33 @@ function findGui() {
   return GLib.file_test(local, GLib.FileTest.IS_EXECUTABLE) ? local : null
 }
 
+// GNOME's red (palette "Red 3"), for the stroke through the mouse icon.
+const STRIKE_RGB = [0xe0 / 255, 0x1b / 255, 0x24 / 255]
+
+// A red line from the top left to the bottom right of the icon glyph.
+//
+// The drawing area covers the whole panel button, padding included, so the
+// line is sized from the icon's own size (the theme's icon-size, 16 px in the
+// panel) and centred, the way the glyph is. It stays inside the glyph's
+// square and is thin enough to cross it without hiding it.
+function drawStrike(area, icon) {
+  const cr = area.get_context()
+  const [w, h] = area.get_surface_size()
+  let size = icon.get_theme_node().get_length('icon-size')
+  if (!size)
+    size = 16 * St.ThemeContext.get_for_stage(global.stage).scale_factor
+  const half = size * 0.4
+  const cx = w / 2
+  const cy = h / 2
+  cr.setSourceRGB(...STRIKE_RGB)
+  cr.setLineWidth(Math.max(1, size * 0.08))
+  cr.setLineCap(Cairo.LineCap.ROUND)
+  cr.moveTo(cx - half, cy - half)
+  cr.lineTo(cx + half, cy + half)
+  cr.stroke()
+  cr.$dispose()
+}
+
 // Only the mouse icon sits in the panel, so a long profile name does not eat
 // the top bar. Hovering it shows which profile is on and for which app; the
 // menu has one entry, which opens the window on that profile.
@@ -107,8 +136,16 @@ const ProfileIndicator = GObject.registerClass(
 class ProfileIndicator extends PanelMenu.Button {
   _init() {
     super._init(0.0, _('Logi Tune Linux profile'))
+    // The theme's own mouse icon, with a red stroke drawn over it when no
+    // mouse is connected. Drawn rather than shipped as an SVG, so it matches
+    // whatever icon theme is in use.
     this._icon = new St.Icon({ icon_name: 'input-mouse-symbolic', style_class: 'system-status-icon' })
-    this.add_child(this._icon)
+    this._strike = new St.DrawingArea({ visible: false, x_expand: true, y_expand: true })
+    this._strike.connect('repaint', area => drawStrike(area, this._icon))
+    const stack = new St.Widget({ layout_manager: new Clutter.BinLayout() })
+    stack.add_child(this._icon)
+    stack.add_child(this._strike)
+    this.add_child(stack)
 
     const item = new PopupMenu.PopupImageMenuItem(_('Open settings'), 'preferences-system-symbolic')
     item.connect('activate', () => this._openWindow())
@@ -160,14 +197,22 @@ class ProfileIndicator extends PanelMenu.Button {
   // name: the application profile, or '' for the default one.
   // gicon: the icon of the app the profile is for, or null when unknown.
   // daemonRunning: false until the daemon has said anything, and after it exits.
-  // device: the mouse's name, or '' before the daemon has told us.
+  // device: the mouse's name; '' when the daemon says no mouse is connected;
+  // null before it has said anything.
   // changes: what the profile changes from the default, one line each.
   setProfile(name, gicon, daemonRunning, device, changes = []) {
     this._profile = name
+    // A running service with no mouse is not a stopped service: say what is
+    // actually missing, with the mouse icon struck through in red.
+    const noMouse = daemonRunning && device === ''
+    this._strike.visible = noMouse
     let text, icon
     if (!daemonRunning) {
       text = _('The Logi Tune Linux service is not running')
       icon = new Gio.ThemedIcon({ name: 'dialog-warning-symbolic' })
+    } else if (noMouse) {
+      text = _('No Logitech mouse found')
+      icon = new Gio.ThemedIcon({ name: 'input-mouse-symbolic' })
     } else if (name) {
       text = name
       icon = gicon ?? new Gio.ThemedIcon({ name: 'application-x-executable-symbolic' })
@@ -180,12 +225,12 @@ class ProfileIndicator extends PanelMenu.Button {
     this._tipTitle.text = title
     this._tipLabel.text = text
     this._appIcon.gicon = icon
-    const details = daemonRunning && name ? changes : []
+    const details = daemonRunning && !noMouse && name ? changes : []
     this._tipChanges.text = details.join('\n')
     this._tipChanges.visible = details.length > 0
     this.accessible_name = [`${title}: ${text}`, ...details].join(', ')
 
-    if (name)
+    if (name && !noMouse)
       this._icon.add_style_class_name('privacy-indicator')
     else
       this._icon.remove_style_class_name('privacy-indicator')
@@ -237,7 +282,7 @@ export default class LogiTuneExtension extends Extension {
     this._settings = this.getSettings()
     this._profile = ''
     this._appGicon = null
-    this._device = ''
+    this._device = null
     this._changes = []
     this._daemonWatch = null
     this._daemonOwner = null
@@ -348,6 +393,7 @@ export default class LogiTuneExtension extends Extension {
         this._profile = ''
         this._appGicon = null
         this._changes = []
+        this._device = null
         this._updateIndicator()
       })
   }

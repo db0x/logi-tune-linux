@@ -51,6 +51,13 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Fixed
 
+- **The service waits for the mouse instead of exiting.** With no Logitech
+  mouse connected it used to exit, and systemd restarted it every five
+  seconds, filling the journal; the GNOME panel then said the service was
+  not running. It now looks for the mouse every three seconds, goes back to
+  waiting if the receiver disappears, and tells the panel, which strikes the
+  mouse icon through in red and says *No Logitech mouse found* — also while
+  the mouse is switched off or asleep.
 - **A profile can scroll with the thumb wheel again** when the global setting
   uses it for something else. Picking *Scroll sideways* in a profile used to
   save nothing, which means "same as Global", so the profile kept the

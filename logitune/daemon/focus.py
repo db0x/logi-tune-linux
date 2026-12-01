@@ -341,8 +341,10 @@ class ShellFocus:
         self._warned_missing = False
         #: Perfil que a extensão deve mostrar; vazio é o padrão (nada a mostrar).
         self._profile = ""
-        #: Nome do mouse, para a extensão mostrar no painel.
-        self._device_name = ""
+        #: Nome do mouse, para a extensão mostrar no painel. ``None`` é "ainda
+        #: não sei" e não manda nada; ``""`` é "nenhum mouse" e manda, para o
+        #: painel dizer isso em vez de achar que o serviço parou.
+        self._device_name: str | None = None
         #: O que o perfil atual muda em relação ao padrão, já em texto.
         self._changes: list[str] = []
         self._extension_present = False
@@ -472,7 +474,7 @@ class ShellFocus:
         self._schedule(self._send_profile)
 
     def publish_device(self, name: str) -> None:
-        """Diz à extensão o nome do mouse, que ela mostra no painel."""
+        """Diz à extensão o nome do mouse, ou ``""`` quando não há mouse."""
         with self._lock:
             self._device_name = name
         self._schedule(self._send_device)
@@ -503,7 +505,7 @@ class ShellFocus:
     def _send_device(self) -> None:
         with self._lock:
             nome = self._device_name
-        if nome:
+        if nome is not None:
             self._call_extension("SetDevice", "(s)", (nome,))
 
     def _send_changes(self) -> None:

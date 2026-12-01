@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 12:22+0100\n"
+"POT-Creation-Date: 2026-12-01 17:04+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1530,6 +1530,7 @@ msgid "Checking the connected Logitech devices."
 msgstr ""
 
 #: logitune/ui/window.py:110
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:179
 msgid "No Logitech mouse found"
 msgstr ""
 
@@ -1972,27 +1973,27 @@ msgstr ""
 msgid "switch computer"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:109
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:110
 msgid "Logi Tune Linux profile"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:113
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:114
 msgid "Open settings"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:161
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:176
 msgid "The Logi Tune Linux service is not running"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:168
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:186
 msgid "Desktop"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:211
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:229
 msgid "Logi Tune Linux not found"
 msgstr ""
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:212
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:230
 msgid "The logitune-gui command is not installed or not on the path."
 msgstr ""
 
