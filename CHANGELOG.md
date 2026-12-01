@@ -12,6 +12,18 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Added
 
+- **Haptic feedback on the thumb wheel** (`"wheel_haptics": true`), per
+  profile: a short tick for each notch while the wheel switches applications
+  or fires actions, at most one every 45 ms and sent without waiting for the
+  mouse's reply.
+- **Switch the thumb wheel off** (`"thumbwheel": "wheel.off"`), globally or
+  per profile — for a game that has no use for it.
+- **Always show the top bar icon** (optional, in the extension's settings).
+  It is then coloured while an application profile applies, like GNOME's
+  microphone indicator. The tooltip names the mouse, then the app and profile
+  that apply, *Desktop* for the default settings, or that the service is not
+  running. Under an application profile it lists what the profile changes
+  from the default.
 - **Hold a key** (`key.hold`): a key or combination stays down for as long as
   the mouse button does, for games that want Alt or Shift held. It is let go
   when the button comes up, the profile changes or the daemon stops.
@@ -39,6 +51,13 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Fixed
 
+- **A profile can scroll with the thumb wheel again** when the global setting
+  uses it for something else. Picking *Scroll sideways* in a profile used to
+  save nothing, which means "same as Global", so the profile kept the
+  global app switcher. It now saves `wheel.scroll`; the new *Same as Global*
+  mode is the one that follows. The thumb wheel row also shows when a
+  profile inherits its setting, and `logitune doctor` counts a wheel diverted
+  by any profile as intended.
 - **Settings come back after the mouse reconnects.** Waking from sleep,
   switching back from another computer or being switched off and on makes the
   mouse forget its DPI, thumb wheel setting and diverted buttons. The daemon

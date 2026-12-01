@@ -25,7 +25,16 @@ export default class LogiTunePreferences extends ExtensionPreferences {
     })
     settings.bind('show-profile-indicator', row, 'active', Gio.SettingsBindFlags.DEFAULT)
 
+    const always = new Adw.SwitchRow({
+      title: _('Always show the icon'),
+      subtitle: _('Also with the default profile. The icon is coloured while an application profile applies, like the microphone indicator.'),
+    })
+    settings.bind('always-show-indicator', always, 'active', Gio.SettingsBindFlags.DEFAULT)
+    // Only means something while the indicator is shown at all.
+    settings.bind('show-profile-indicator', always, 'sensitive', Gio.SettingsBindFlags.GET)
+
     group.add(row)
+    group.add(always)
     page.add(group)
     window.add(page)
   }

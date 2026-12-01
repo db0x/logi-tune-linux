@@ -63,12 +63,66 @@ class TestEscolhaDoCaminho:
 
     def test_x11_usa_o_xlib(self, monkeypatch):
         monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+        monkeypatch.setenv("XDG_CURRENT_DESKTOP", "KDE")
         escolhido = []
         monkeypatch.setattr(
             focus._X11Focus, "open", lambda self: escolhido.append(self) or True
         )
-        assert FocusWatcher().open() is True
+        watcher = FocusWatcher()
+        assert watcher.open() is True
         assert isinstance(escolhido[0], focus._X11Focus)
+        assert watcher._publisher is None, "fora do GNOME não há painel para avisar"
+
+
+class TestPainelNoGnomeSobreX11:
+    """No X11 o foco vem do servidor X; a extensão só alimenta o painel.
+
+    Antes o daemon nem falava com ela no X11, e o ícone ficava sem perfil,
+    sem mouse e sem mudanças — embora o mouse fizesse tudo certo.
+    """
+
+    @pytest.fixture
+    def watcher(self, monkeypatch):
+        monkeypatch.setenv("XDG_SESSION_TYPE", "x11")
+        monkeypatch.setenv("XDG_CURRENT_DESKTOP", "ubuntu:GNOME")
+        monkeypatch.setattr(focus._X11Focus, "open", lambda self: True)
+        abertos = []
+        monkeypatch.setattr(ShellFocus, "open", lambda self: abertos.append(self) or True)
+        monkeypatch.setattr(ShellFocus, "close", lambda self: None)
+        w = FocusWatcher()
+        assert w.open() is True
+        return w, abertos
+
+    def test_foco_continua_vindo_do_x(self, watcher):
+        w, _abertos = watcher
+        assert isinstance(w._backend, focus._X11Focus)
+
+    def test_painel_recebe_por_uma_conexao_a_parte(self, watcher):
+        w, abertos = watcher
+        (painel,) = abertos
+        assert w._publisher is painel
+        assert painel._only_publish is True
+
+    def test_perfil_mouse_e_mudancas_vao_para_o_painel(self, watcher, monkeypatch):
+        w, _abertos = watcher
+        recebidos = []
+        monkeypatch.setattr(w._publisher, "publish_profile", lambda n: recebidos.append(("perfil", n)))
+        monkeypatch.setattr(w._publisher, "publish_device", lambda n: recebidos.append(("mouse", n)))
+        monkeypatch.setattr(w._publisher, "publish_changes", lambda l: recebidos.append(("mudanças", l)))
+        w.publish_device("MX Master 4")
+        w.publish_changes(["DPI: 1600"])
+        w.publish_profile("Jogo")
+        assert recebidos == [
+            ("mouse", "MX Master 4"), ("mudanças", ["DPI: 1600"]), ("perfil", "Jogo")
+        ]
+
+    def test_wayland_usa_o_proprio_backend(self, monkeypatch):
+        monkeypatch.setenv("XDG_SESSION_TYPE", "wayland")
+        monkeypatch.setenv("XDG_CURRENT_DESKTOP", "GNOME")
+        monkeypatch.setattr(ShellFocus, "open", lambda self: True)
+        w = FocusWatcher()
+        assert w.open() is True
+        assert w._publisher is w._backend
 
 
 class TestAvisoPeloPipe:
@@ -132,6 +186,12 @@ _XML = f"""
     <method name="ShowProfile">
       <arg type="s" direction="in"/>
     </method>
+    <method name="SetDevice">
+      <arg type="s" direction="in"/>
+    </method>
+    <method name="ShowChanges">
+      <arg type="as" direction="in"/>
+    </method>
     <property name="Version" type="u" access="read"/>
   </interface>
 </node>
@@ -145,6 +205,10 @@ class _ExtensaoFalsa:
         self.foco = inicial
         #: Nomes recebidos por ShowProfile, na ordem.
         self.perfis: list[str] = []
+        #: Nomes recebidos por SetDevice.
+        self.mouses: list[str] = []
+        #: Listas recebidas por ShowChanges.
+        self.mudancas: list[list[str]] = []
         self._address = address
         self._context = GLib.MainContext.new()
         self._loop = GLib.MainLoop.new(self._context, False)
@@ -176,8 +240,13 @@ class _ExtensaoFalsa:
         self._context.pop_thread_default()
 
     def _chamada(self, _c, _s, _p, _i, metodo, params, invocacao) -> None:
-        if metodo == "ShowProfile":
-            self.perfis.append(params.unpack()[0])
+        if metodo == "ShowChanges":
+            self.mudancas.append(params.unpack()[0])
+            invocacao.return_value(None)
+            return
+        if metodo in ("ShowProfile", "SetDevice"):
+            destino = self.perfis if metodo == "ShowProfile" else self.mouses
+            destino.append(params.unpack()[0])
             invocacao.return_value(None)
             return
         assert metodo == "GetFocus"
@@ -324,6 +393,61 @@ class TestPerfilNoPainel:
         finally:
             shell.close()
 
+    def test_o_nome_do_mouse_chega_na_extensao(self, barramento):
+        ext = _ExtensaoFalsa(barramento, ("", "", ""))
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            assert _esperar_troca(shell)
+            shell.publish_device("MX Master 4")
+            assert _esperar(lambda: ext.mouses[-1:] == ["MX Master 4"])
+        finally:
+            shell.close()
+            ext.parar()
+
+    def test_extensao_que_chega_depois_recebe_o_mouse(self, barramento):
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            _esperar_troca(shell)
+            shell.publish_device("MX Master 4")
+            ext = _ExtensaoFalsa(barramento, ("", "", ""))
+            try:
+                assert _esperar(lambda: "MX Master 4" in ext.mouses)
+            finally:
+                ext.parar()
+        finally:
+            shell.close()
+
+    def test_as_mudancas_chegam_na_extensao(self, barramento):
+        ext = _ExtensaoFalsa(barramento, ("", "", ""))
+        shell = ShellFocus()
+        try:
+            assert shell.open()
+            assert _esperar_troca(shell)
+            shell.publish_changes(["DPI: 3200 → 1600", "Back → Hold a key: Alt"])
+            assert _esperar(
+                lambda: ext.mudancas[-1:] == [["DPI: 3200 → 1600", "Back → Hold a key: Alt"]]
+            )
+            shell.publish_changes([])
+            assert _esperar(lambda: ext.mudancas[-1:] == [[]])
+        finally:
+            shell.close()
+            ext.parar()
+
+    def test_so_painel_sem_extensao_nao_avisa(self, barramento, caplog):
+        """No X11 os perfis funcionam sem a extensão; avisar seria alarme falso."""
+        import logging
+
+        shell = ShellFocus(only_publish=True)
+        try:
+            with caplog.at_level(logging.WARNING, logger="logitune.daemon.focus"):
+                assert shell.open()
+                _esperar_troca(shell)
+            assert not [r for r in caplog.records if "não está ativa" in r.getMessage()]
+        finally:
+            shell.close()
+
     def test_sem_extensao_nao_estoura(self, barramento):
         shell = ShellFocus()
         try:
@@ -353,6 +477,8 @@ class TestDaemonAvisaOPerfil:
         d = Daemon(config, _MouseSemRecursos())
         publicados: list[str] = []
         d.focus.publish_profile = publicados.append
+        d.mudancas = []
+        d.focus.publish_changes = d.mudancas.append
         return d, publicados
 
     def test_perfil_de_aplicacao_tem_nome(self, daemon):
@@ -366,6 +492,15 @@ class TestDaemonAvisaOPerfil:
         d._apply_for_window(Window("code", ""))
         assert publicados == ["Jogo", ""]
 
+    def test_mudancas_vao_junto_e_somem_no_padrao(self, daemon):
+        from logitune.config import Settings
+
+        d, _publicados = daemon
+        d.config.profiles[0].settings = Settings(dpi=1600)
+        d._apply_for_window(Window("vDiablo", ""))
+        d._apply_for_window(Window("code", ""))
+        assert d.mudancas == [["Pointer speed (DPI): 1600"], []]
+
     def test_mesmo_perfil_nao_repete(self, daemon):
         d, publicados = daemon
         d._apply_for_window(Window("vDiablo", "a"))
@@ -376,3 +511,4 @@ class TestDaemonAvisaOPerfil:
         watcher = FocusWatcher()
         watcher._backend = focus._X11Focus()
         watcher.publish_profile("Jogo")  # não pode estourar
+        watcher.publish_device("MX Master 4")

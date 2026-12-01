@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from logitune import config as config_module
 from logitune.actions import ActionError, ResolvedAction, UnknownAction, resolve
 from logitune.actions.backends import keys as keys_backend
+from logitune.actions.binding import WHEEL_OFF
 from logitune.actions.gestures import Feedback, Gesture, GestureRecognizer
 from logitune.actions.power import BatteryGate
 from logitune.actions.switcher import AppSwitcher, DetentCounter
@@ -25,6 +26,7 @@ from logitune.hidpp.features.haptic import Waveform
 from logitune.hidpp.notifications import ThumbWheelStatus
 from logitune.config import Config, Settings
 from logitune.daemon.focus import FocusWatcher, Window
+from logitune.daemon.summary import describe_changes
 from logitune.device import LogitechDevice, close_devices, discover_devices
 from logitune.hidpp.device import HidppError, NoResponse
 from logitune.hidpp.features.scroll import WheelMode
@@ -40,6 +42,12 @@ _MAX_REPORTS_PER_CYCLE = 256
 #: ao reconectar o mouse ainda recusa comandos; um segundo bastou em todas as
 #: medições, e ninguém nota o atraso.
 _REAPPLY_DELAY = 1.0
+
+#: Intervalo mínimo entre dois toques do motor na roda do polegar. Um giro
+#: rápido fecha 30 a 40 detents por segundo, mais do que o enlace aguenta (uns
+#: 22 ms por comando pelo receptor Bolt). Acima disso o toque vira uma textura
+#: regular em vez de uma fila que chega atrasada.
+_WHEEL_TICK_INTERVAL = 0.045
 
 
 def apply_settings(device: LogitechDevice, settings: Settings) -> list[str]:
@@ -134,6 +142,9 @@ class Daemon:
         #: O que a roda do polegar faz no perfil ativo.
         self._wheel = None
         self._wheel_diverted = False
+        #: Se a roda dá um toque háptico por detent no perfil ativo.
+        self._wheel_haptics = False
+        self._last_wheel_tick = 0.0
         #: Quando reaplicar o perfil depois de o mouse reconectar.
         self._reapply_at: float | None = None
         self._switcher = AppSwitcher(idle_ms=config.switcher_idle_ms)
@@ -301,11 +312,12 @@ class Daemon:
         por HID++. Só vale desviá-la se houver quem leia — senão a pessoa
         perde a rolagem e não ganha nada.
         """
+        self._wheel_haptics = bool(settings.wheel_haptics)
         if self.device.thumbwheel is None:
             return
 
         desejado = settings.wheel_binding()
-        if desejado.is_empty:
+        if not desejado.diverts:
             self._wheel = None
             self._switcher.cancel()
             if self._wheel_diverted:
@@ -356,6 +368,12 @@ class Daemon:
         if detents == 0:
             return
 
+        if self._wheel.stateful == WHEEL_OFF:
+            # Desligada: desviada só para não rolar, e o giro morre aqui.
+            return
+
+        self._wheel_tick()
+
         if self._wheel.stateful == "window.switch_apps":
             for _ in range(min(abs(detents), 16)):
                 self._switcher.step(1 if detents > 0 else -1)
@@ -373,6 +391,26 @@ class Daemon:
         # detent é o que faz o volume acompanhar a mão.
         for _ in range(min(abs(detents), 8)):
             self._run(acao)
+
+    def _wheel_tick(self) -> None:
+        """Um toque curto do motor por detent, quando o perfil pede.
+
+        A roda do polegar gira lisa, sem cliques; o toque é o que dá a ela a
+        sensação de detents. Vai sem esperar resposta e com intervalo mínimo,
+        para nunca atrasar a ação do giro.
+        """
+        if not self._wheel_haptics or self.device.haptic is None:
+            return
+        agora = time.monotonic()
+        if agora - self._last_wheel_tick < _WHEEL_TICK_INTERVAL:
+            return
+        if not self._power.allows_haptics(self.device):
+            return
+        self._last_wheel_tick = agora
+        try:
+            self.device.haptic.play_nowait(int(Waveform.TICK))
+        except (HidppError, NoResponse, OSError, ValueError) as exc:
+            logger.debug("não consegui tocar na roda: %s", exc)
 
     # -- reconexão -----------------------------------------------------
 
@@ -468,8 +506,13 @@ class Daemon:
         # O painel do GNOME só mostra perfis de aplicação; o padrão não é
         # novidade. Pergunta ao config em vez de comparar com o nome, que um
         # perfil poderia repetir.
-        de_aplicacao = self.config.profile_for(window_class, window_title) is not None
-        self.focus.publish_profile(name if de_aplicacao else "")
+        perfil = self.config.profile_for(window_class, window_title)
+        # As mudanças vão antes do nome, para o tooltip nunca juntar o perfil
+        # novo com a lista do anterior.
+        self.focus.publish_changes(
+            describe_changes(self.config.default, perfil.settings) if perfil else []
+        )
+        self.focus.publish_profile(name if perfil is not None else "")
 
     def _haptic_feedback(self, kind: Feedback, gesture: Gesture) -> None:
         """Vibra para confirmar um gesto.
@@ -584,6 +627,7 @@ class Daemon:
 
     def run(self) -> int:
         has_focus = self.focus.open()
+        self.focus.publish_device(self.device.name)
         if has_focus:
             self._apply_for_window(self.focus.current())
         else:

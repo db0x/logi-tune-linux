@@ -14,13 +14,12 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from logitune.actions import Binding, ButtonBinding, UnknownAction, resolve  # noqa: E402
-from logitune.actions.binding import STATEFUL_WHEEL_ACTIONS  # noqa: E402
 from logitune.config import Match, Profile, Settings  # noqa: E402
 from logitune.i18n import _  # noqa: E402
 from logitune.ui.app_picker import AppPicker  # noqa: E402
 from logitune.ui.button_dialog import ButtonDialog  # noqa: E402
 from logitune.ui.desktop import ACCEL_PROFILES, DesktopMouseSettings  # noqa: E402
-from logitune.ui.wheel_dialog import WheelDialog, mode_label  # noqa: E402
+from logitune.ui.wheel_dialog import WHEEL_MODE_OF, WheelDialog, mode_label  # noqa: E402
 from logitune.ui.state import ConfigStore  # noqa: E402
 from logitune.device import LogitechDevice, close_devices, discover_devices  # noqa: E402
 from logitune.hidpp.device import HidppError, NoResponse  # noqa: E402
@@ -732,16 +731,28 @@ class LogituneWindow(Adw.ApplicationWindow):
     # -- roda do polegar -----------------------------------------------
 
     def _describe_wheel(self) -> str:
-        """O que a roda faz hoje, em uma linha."""
+        """O que a roda faz hoje, em uma linha.
+
+        Num perfil sem valor próprio a roda segue o global, e a linha diz isso:
+        mostrar "rolagem lateral" ali, como antes, escondia que o alternador do
+        global continuava valendo no jogo.
+        """
         config = self._store.load()
-        vinculo = self._edited_settings(config).wheel_binding()
+        ajustes = self._edited_settings(config)
+        if self._profile_index is not None and ajustes.thumbwheel is None:
+            return _("{}  ·  inherited from Global").format(
+                self._describe_wheel_binding(config.default.wheel_binding())
+            )
+        return self._describe_wheel_binding(ajustes.wheel_binding())
+
+    def _describe_wheel_binding(self, vinculo) -> str:
         if vinculo.stateful:
-            # O alternador é comportamento da roda, não uma entrada do
-            # catálogo, então resolve() não o conhece — e sem este caso a
-            # linha mostrava "window.switch_apps" cru para quem passasse por
-            # ali. O rótulo é o mesmo que o editor usa.
-            if vinculo.stateful in STATEFUL_WHEEL_ACTIONS:
-                return mode_label("switch")
+            # Os comportamentos contínuos não são entradas do catálogo, então
+            # resolve() não os conhece — e sem este caso a linha mostrava o id
+            # cru. O rótulo é o mesmo que o editor usa.
+            modo = WHEEL_MODE_OF.get(vinculo.stateful)
+            if modo is not None:
+                return mode_label(modo)
             try:
                 return resolve(Binding(action=vinculo.stateful)).label
             except UnknownAction:
@@ -778,13 +789,27 @@ class LogituneWindow(Adw.ApplicationWindow):
             self._store.update(aplicar)
             self._refresh_wheel()
 
+        def ler_haptica():
+            config = self._store.load()
+            proprio = self._edited_settings(config).wheel_haptics
+            herdado = config.default.wheel_haptics if self._profile_index is not None else None
+            return proprio, herdado
+
+        def gravar_haptica(ligado: bool) -> None:
+            def aplicar(config) -> None:
+                self._edited_settings(config).wheel_haptics = ligado
+
+            self._store.update(aplicar)
+
         config = self._store.load()
+        tem_motor = self._device is not None and self._device.haptic is not None
         WheelDialog(
             ler,
             gravar,
             profile=(
                 None if self._profile_index is None else self._profile_label(config)
             ),
+            haptics=(ler_haptica, gravar_haptica) if tem_motor else None,
         ).present(self)
 
     def _clear_wheel(self) -> None:

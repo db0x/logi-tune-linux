@@ -442,6 +442,20 @@ stops, so it never claims a profile nothing applies. To hide it, switch off
 *Show the active profile* in the extension's settings (Extensions app, or
 `gnome-extensions prefs logi-tune-linux@renangraciano.github.io`).
 
+With *Always show the icon* switched on there, the icon stays in the top bar
+with the default profile too, and is coloured while an application profile
+applies — the same colour GNOME gives the microphone indicator, taken from
+the theme.
+
+The tooltip names the mouse on its first line and what applies to it on the
+second: the app's icon and the profile while an application profile applies,
+the desktop's icon and *Desktop* with the default settings, or a warning
+that the service is not running, rather than naming a profile nothing
+applies. Under an application profile it also lists what that profile
+changes from the default — "Back → Hold a key: Alt", "Pointer speed (DPI):
+3200 → 1600" — comparing the settings that actually apply, so a profile that
+repeats a default value adds no line.
+
 **Class names look different under Wayland.** A native Wayland app reports
 its application ID, an X11 app running through XWayland its `WM_CLASS`
 instance. A `wm_class` entry matches when it appears anywhere in that name,
@@ -620,6 +634,38 @@ bringing the chosen window forward. One action per direction works too:
 ```json
 "thumbwheel": { "up": "media.volume_up", "down": "media.volume_down" }
 ```
+
+Or switch it off, so it neither scrolls nor does anything else — in a game
+where a stray roll would only get in the way:
+
+```json
+"thumbwheel": "wheel.off"
+```
+
+The firmware has no "off" for the thumb wheel, so this diverts it to the
+daemon and ignores the rolling; with the service stopped it scrolls again.
+
+On a mouse with a haptic motor, the wheel can tick under your thumb for each
+notch, which gives the smooth wheel the feel of a clicking one. It is the
+*Haptic feedback* switch in the thumb wheel editor, or per profile:
+
+```json
+"thumbwheel": "window.switch_apps", "wheel_haptics": true
+```
+
+It works while the wheel is diverted — switching applications or firing an
+action per direction — since only then does the rolling pass through the
+daemon. A fast roll gives a steady texture rather than one tick per notch:
+each command takes about 22 ms through the Bolt receiver, so ticks are at
+least 45 ms apart, and they are sent without waiting for the reply so the
+action of the roll is never held up. *Silence haptics below* applies here as
+well.
+
+Each profile can set its own mode, and one that sets none follows the global
+setting — shown as *inherited from Global* in the app. For a profile to
+scroll sideways while the global setting switches applications, it says so
+explicitly with `"thumbwheel": "wheel.scroll"`; the app writes that when you
+pick *Scroll sideways* in a profile, and *Same as Global* removes it again.
 
 The wheel is only diverted when something is bound to it. Diverting it
 otherwise costs you horizontal scrolling and gives nothing back — which is
