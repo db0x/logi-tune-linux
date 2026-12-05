@@ -122,6 +122,41 @@ class TestMouseQueCai:
         assert daemon.focus.mouses == ["MX Master 4"]
 
 
+class TestMouseQueAcabouDeAparecer:
+    """Achado durante a espera, o mouse ainda se arruma e esquece os desvios."""
+
+    def _rodar_um_ciclo(self, monkeypatch, *, just_appeared):
+        import os
+
+        from logitune.config import Config
+
+        leitura, escrita = os.pipe()
+        mouse = _MouseSemRecursos()
+        mouse.transport = SimpleNamespace(fileno=leitura)
+        try:
+            d = service.Daemon(Config(), mouse, just_appeared=just_appeared)
+            painel = _Painel()
+            painel.open = lambda: False
+            painel.fileno = None
+            d.focus = painel
+            d._apply_for_window = lambda _janela: None
+            monkeypatch.setattr(service.signal, "signal", lambda *_a: None)
+            agendado = []
+            # Para o laço na primeira volta, guardando o que ficou agendado.
+            d._dispatch_gestures = lambda _r: (agendado.append(d._reapply_at), d.stop())
+            d.run()
+            return agendado[0]
+        finally:
+            os.close(leitura)
+            os.close(escrita)
+
+    def test_reaplica_o_perfil_depois_de_assentar(self, monkeypatch):
+        assert self._rodar_um_ciclo(monkeypatch, just_appeared=True) is not None
+
+    def test_mouse_que_ja_estava_la_nao_reaplica(self, monkeypatch):
+        assert self._rodar_um_ciclo(monkeypatch, just_appeared=False) is None
+
+
 # -- o que vai para a extensão ------------------------------------------------
 
 

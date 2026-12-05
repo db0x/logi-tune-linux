@@ -25,10 +25,12 @@
 //   GetFocus() -> (wm_class, wm_class_instance, title)
 //   signal FocusChanged(wm_class, wm_class_instance, title)
 //   ShowProfile(name)  — empty name: the default profile, show nothing
-//   SetDevice(name)    — the mouse's name, the tooltip's first line; an empty
+//   SetDevice(name)    — the mouse's name, for the tooltip and menu; an empty
 //                        name means the daemon runs but no mouse is connected
 //   ShowChanges(lines) — what the profile changes from the default, already
 //                        translated by the daemon, one entry per line
+//   SetBattery(percent, charging) — the mouse's charge, for the menu;
+//                        percent is -1 when the mouse reports only a rough level
 //   property Version (u) — bumped when the interface changes
 // Empty strings mean no window has focus (the overview, an empty workspace).
 
@@ -47,7 +49,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js'
 
 const BUS_NAME = 'io.github.renangraciano.LogiTuneLinux.Shell'
 const OBJECT_PATH = '/io/github/renangraciano/LogiTuneLinux/Focus'
-const INTERFACE_VERSION = 4
+const INTERFACE_VERSION = 5
 const INTERFACE_XML = `
 <node>
   <interface name="io.github.renangraciano.LogiTuneLinux.Focus">
@@ -69,6 +71,10 @@ const INTERFACE_XML = `
     </method>
     <method name="ShowChanges">
       <arg type="as" direction="in" name="lines"/>
+    </method>
+    <method name="SetBattery">
+      <arg type="i" direction="in" name="percent"/>
+      <arg type="b" direction="in" name="charging"/>
     </method>
     <property name="Version" type="u" access="read"/>
   </interface>
@@ -92,6 +98,28 @@ function findGui() {
     return inPath
   const local = GLib.build_filenamev([GLib.get_home_dir(), '.local', 'bin', 'logitune-gui'])
   return GLib.file_test(local, GLib.FileTest.IS_EXECUTABLE) ? local : null
+}
+
+// The theme's battery icon for a charge: its 10 % steps, with a bolt while
+// charging. A mouse that reports only a rough level gets the plain icon.
+function batteryIcon(percent, charging) {
+  if (percent < 0)
+    return new Gio.ThemedIcon({ name: 'battery-symbolic' })
+  const level = Math.min(100, Math.max(0, Math.round(percent / 10) * 10))
+  let name = `battery-level-${level}${charging ? '-charging' : ''}-symbolic`
+  if (charging && level === 100)
+    name = 'battery-level-100-charged-symbolic'
+  return Gio.ThemedIcon.new_from_names([name, 'battery-symbolic'])
+}
+
+// A menu row that shows something rather than does something: no hover, no
+// focus, not dimmed. The children go in from the left; the theme supplies the
+// padding and the spacing between them.
+function infoRow(...children) {
+  const row = new PopupMenu.PopupBaseMenuItem({ reactive: false, can_focus: false })
+  for (const child of children)
+    row.add_child(child)
+  return row
 }
 
 // GNOME's red (palette "Red 3"), for the stroke through the mouse icon.
@@ -122,8 +150,9 @@ function drawStrike(area, icon) {
 }
 
 // Only the mouse icon sits in the panel, so a long profile name does not eat
-// the top bar. Hovering it shows which profile is on and for which app; the
-// menu has one entry, which opens the window on that profile.
+// the top bar. Hovering it names the mouse and the profile in one line; the
+// menu adds the charge and what the profile changes, and opens the window on
+// that profile.
 //
 // By default the icon appears only while an application profile applies.
 // With "always show" it stays, and is coloured while an application profile
@@ -137,7 +166,7 @@ class ProfileIndicator extends PanelMenu.Button {
   _init() {
     super._init(0.0, _('Logi Tune Linux profile'))
     // The theme's own mouse icon, with a red stroke drawn over it when no
-    // mouse is connected. Drawn rather than shipped as an SVG, so it matches
+    // mouse is connected or the service is not running. Drawn rather than shipped as an SVG, so it matches
     // whatever icon theme is in use.
     this._icon = new St.Icon({ icon_name: 'input-mouse-symbolic', style_class: 'system-status-icon' })
     this._strike = new St.DrawingArea({ visible: false, x_expand: true, y_expand: true })
@@ -147,32 +176,34 @@ class ProfileIndicator extends PanelMenu.Button {
     stack.add_child(this._strike)
     this.add_child(stack)
 
-    const item = new PopupMenu.PopupImageMenuItem(_('Open settings'), 'preferences-system-symbolic')
-    item.connect('activate', () => this._openWindow())
-    this.menu.addMenuItem(item)
+    // The menu opens with what the tooltip only hints at, as GNOME's own
+    // menus do: the mouse and its charge, what applies to it, and what that
+    // profile changes. Plain menu rows that cannot be clicked, so padding,
+    // icon size and colours all come from the theme.
+    this._deviceIcon = new St.Icon({ icon_name: 'input-mouse-symbolic', style_class: 'popup-menu-icon' })
+    this._deviceLabel = new St.Label({ style: 'font-weight: bold;', x_expand: true, y_align: Clutter.ActorAlign.CENTER })
+    this._batteryIcon = new St.Icon({ style_class: 'popup-menu-icon' })
+    this._batteryLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
+    this._deviceRow = infoRow(this._deviceIcon, this._deviceLabel, this._batteryIcon, this._batteryLabel)
+    this.menu.addMenuItem(this._deviceRow)
 
-    // Two lines: the mouse, then what applies to it — the app's icon and the
-    // profile, or the desktop's icon and "Desktop" for the default settings.
-    // Spacing is set inline: St reads it from CSS, and a stylesheet with St's
-    // own "spacing" property trips web-CSS linters for no gain.
-    this._tipTitle = new St.Label({ style: 'font-weight: bold;' })
-    this._appIcon = new St.Icon({ icon_size: 24 })
-    this._tipLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER })
-    const line = new St.BoxLayout({ style: 'spacing: 8px;' })
-    line.add_child(this._appIcon)
-    line.add_child(this._tipLabel)
-    this._tooltip = new St.BoxLayout({ style_class: 'dash-label', style: 'spacing: 6px;', visible: false })
-    // St.BoxLayout took "vertical" until GNOME 48, "orientation" after.
-    if ('orientation' in this._tooltip)
-      this._tooltip.orientation = Clutter.Orientation.VERTICAL
-    else
-      this._tooltip.vertical = true
-    // What the profile changes, under the profile: smaller and dimmer, as
-    // detail rather than headline.
-    this._tipChanges = new St.Label({ style: 'font-size: 90%;', opacity: 200 })
-    this._tooltip.add_child(this._tipTitle)
-    this._tooltip.add_child(line)
-    this._tooltip.add_child(this._tipChanges)
+    this._appIcon = new St.Icon({ style_class: 'popup-menu-icon' })
+    this._profileLabel = new St.Label({ x_expand: true, y_align: Clutter.ActorAlign.CENTER })
+    this.menu.addMenuItem(infoRow(this._appIcon, this._profileLabel))
+
+    // Smaller and dimmer, as detail rather than headline, and indented by an
+    // empty icon so it lines up with the profile's name above.
+    this._changesLabel = new St.Label({ style: 'font-size: 90%;', opacity: 180, x_expand: true })
+    this._changesRow = infoRow(new St.Icon({ style_class: 'popup-menu-icon' }), this._changesLabel)
+    this.menu.addMenuItem(this._changesRow)
+
+    this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem())
+    this._settingsItem = new PopupMenu.PopupImageMenuItem(_('Open settings'), 'preferences-system-symbolic')
+    this._settingsItem.connect('activate', () => this._openWindow())
+    this.menu.addMenuItem(this._settingsItem)
+
+    // A single line, like the labels the dash shows over app icons.
+    this._tooltip = new St.Label({ style_class: 'dash-label', visible: false })
     // GNOME 50 rejects affectsInputRegion here ("Unrecognized parameter") and
     // the extension failed to enable. The flag only kept the tooltip out of
     // the X11 input shape; on Wayland, and GNOME 50 has nothing else, it
@@ -200,12 +231,16 @@ class ProfileIndicator extends PanelMenu.Button {
   // device: the mouse's name; '' when the daemon says no mouse is connected;
   // null before it has said anything.
   // changes: what the profile changes from the default, one line each.
-  setProfile(name, gicon, daemonRunning, device, changes = []) {
+  // battery: { percent, charging } once the daemon has read it, else null.
+  setProfile(name, gicon, daemonRunning, device, changes = [], battery = null) {
     this._profile = name
-    // A running service with no mouse is not a stopped service: say what is
-    // actually missing, with the mouse icon struck through in red.
+    // A running service with no mouse is not a stopped service: the text says
+    // which of the two is missing. Either way nothing reaches the mouse, so the
+    // icon is struck through in red for both.
     const noMouse = daemonRunning && device === ''
-    this._strike.visible = noMouse
+    this._strike.visible = noMouse || !daemonRunning
+    // Without a mouse the settings window has nothing to configure.
+    this._settingsItem.setSensitive(!noMouse)
     let text, icon
     if (!daemonRunning) {
       text = _('The Logi Tune Linux service is not running')
@@ -221,14 +256,26 @@ class ProfileIndicator extends PanelMenu.Button {
       text = _('Desktop')
       icon = Gio.ThemedIcon.new_from_names(['start-here-symbolic', 'user-desktop-symbolic'])
     }
-    const title = (daemonRunning && device) || 'Logi Tune Linux'
-    this._tipTitle.text = title
-    this._tipLabel.text = text
+    const mouse = daemonRunning && !noMouse ? device : null
+    this._tooltip.text = mouse ? `${mouse} · ${text}` : text
+    this._deviceLabel.text = mouse ?? ''
+    this._deviceRow.visible = Boolean(mouse)
+    this._profileLabel.text = text
     this._appIcon.gicon = icon
     const details = daemonRunning && !noMouse && name ? changes : []
-    this._tipChanges.text = details.join('\n')
-    this._tipChanges.visible = details.length > 0
-    this.accessible_name = [`${title}: ${text}`, ...details].join(', ')
+    this._changesLabel.text = details.join('\n')
+    this._changesRow.visible = details.length > 0
+    let charge = null
+    if (mouse && battery) {
+      charge = battery.percent < 0 ? _('unknown') : `${battery.percent} %`
+      if (battery.charging)
+        charge = `${charge} · ${_('charging')}`
+      this._batteryIcon.gicon = batteryIcon(battery.percent, battery.charging)
+      this._batteryLabel.text = charge
+    }
+    this._batteryIcon.visible = this._batteryLabel.visible = charge !== null
+    const title = mouse || 'Logi Tune Linux'
+    this.accessible_name = [`${title}: ${text}`, charge, ...details].filter(Boolean).join(', ')
 
     if (name && !noMouse)
       this._icon.add_style_class_name('privacy-indicator')
@@ -284,6 +331,7 @@ export default class LogiTuneExtension extends Extension {
     this._appGicon = null
     this._device = null
     this._changes = []
+    this._battery = null
     this._daemonWatch = null
     this._daemonOwner = null
 
@@ -331,6 +379,13 @@ export default class LogiTuneExtension extends Extension {
     return describe(global.display.focus_window)
   }
 
+  SetBatteryAsync([percent, charging], invocation) {
+    this._watchDaemon(invocation.get_sender())
+    this._battery = { percent, charging }
+    this._updateIndicator()
+    invocation.return_value(null)
+  }
+
   ShowChangesAsync([lines], invocation) {
     this._watchDaemon(invocation.get_sender())
     this._changes = lines
@@ -374,7 +429,7 @@ export default class LogiTuneExtension extends Extension {
     if (!this._indicator)
       return
     this._indicator.setProfile(this._profile, this._appGicon ?? null,
-      this._daemonOwner !== null, this._device, this._changes)
+      this._daemonOwner !== null, this._device, this._changes, this._battery)
     const show = this._settings.get_boolean('show-profile-indicator')
     const always = this._settings.get_boolean('always-show-indicator')
     this._indicator.visible = show && (always || this._profile !== '')
@@ -394,6 +449,7 @@ export default class LogiTuneExtension extends Extension {
         this._appGicon = null
         this._changes = []
         this._device = null
+        this._battery = null
         this._updateIndicator()
       })
   }

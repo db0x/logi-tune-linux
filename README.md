@@ -447,14 +447,17 @@ with the default profile too, and is coloured while an application profile
 applies — the same colour GNOME gives the microphone indicator, taken from
 the theme.
 
-The tooltip names the mouse on its first line and what applies to it on the
-second: the app's icon and the profile while an application profile applies,
-the desktop's icon and *Desktop* with the default settings, or a warning
-that the service is not running, rather than naming a profile nothing
-applies. With no Logitech mouse connected — a laptop on its touchpad — the
+The tooltip is one line, like GNOME's own: the mouse and what applies to it —
+the profile while an application profile applies, *Desktop* with the default
+settings, or a warning that the service is not running, rather than naming a
+profile nothing applies. The menu says more above *Open settings*: the mouse
+with its charge (the theme's battery icon and the percentage, with *charging*
+while it is), the app's icon and the profile, or the desktop's icon and
+*Desktop*. With no Logitech mouse connected — a laptop on its touchpad — the
 mouse icon is struck through in red and the tooltip says *No Logitech mouse
-found*: the
-service keeps running and picks the mouse up as soon as it appears. Under an application profile it also lists what that profile
+found*: the service keeps running and picks the mouse up as soon as it
+appears. The icon is struck through the same way while the service is not
+running. Under an application profile the menu also lists what that profile
 changes from the default — "Back → Hold a key: Alt", "Pointer speed (DPI):
 3200 → 1600" — comparing the settings that actually apply, so a profile that
 repeats a default value adds no line.

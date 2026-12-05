@@ -49,9 +49,18 @@ _REAPPLY_DELAY = 1.0
 #: regular em vez de uma fila que chega atrasada.
 _WHEEL_TICK_INTERVAL = 0.045
 
+#: De quanto em quanto tempo ler a bateria para o tooltip do painel. A carga
+#: muda devagar, e cada leitura é uma ida e volta pelo rádio.
+_BATTERY_POLL = 300.0
+
 #: Sem mouse, de quanto em quanto tempo procurar de novo. Achar um mouse
 #: custa uma varredura do /dev/hidraw e um ping, barato o bastante.
 _DEVICE_POLL = 3.0
+
+#: Um mouse que acabou de aparecer ainda se arruma por um instante: responde,
+#: aceita o perfil, e depois esquece os botões desviados sem avisar. Por isso
+#: o perfil vai de novo um pouco depois.
+_SETTLE_DELAY = 2.0
 
 
 def apply_settings(device: LogitechDevice, settings: Settings) -> list[str]:
@@ -126,9 +135,13 @@ class DaemonState:
 class Daemon:
     """Laço principal do serviço."""
 
-    def __init__(self, config: Config, device: LogitechDevice) -> None:
+    def __init__(
+        self, config: Config, device: LogitechDevice, *, just_appeared: bool = False
+    ) -> None:
         self.config = config
         self.device = device
+        #: O mouse acabou de surgir (o daemon estava esperando por ele).
+        self._just_appeared = just_appeared
         self.focus = FocusWatcher()
         self.listener = NotificationListener(device.hidpp)
         self.state = DaemonState()
@@ -151,6 +164,8 @@ class Daemon:
         self._last_wheel_tick = 0.0
         #: Quando reaplicar o perfil depois de o mouse reconectar.
         self._reapply_at: float | None = None
+        #: Quando ler a bateria de novo; ``None`` com o mouse desconectado.
+        self._battery_at: float | None = 0.0
         self._switcher = AppSwitcher(idle_ms=config.switcher_idle_ms)
         #: Junta as unidades de giro em detents; a proporção sai do
         #: próprio dispositivo em _setup_wheel.
@@ -396,6 +411,19 @@ class Daemon:
         for _ in range(min(abs(detents), 8)):
             self._run(acao)
 
+    def _publish_battery(self) -> None:
+        """Lê a carga e a manda para o tooltip do painel."""
+        self._battery_at = time.monotonic() + _BATTERY_POLL
+        if self.device.battery is None:
+            self._battery_at = None
+            return
+        try:
+            estado = self.device.battery.get_status()
+        except (HidppError, NoResponse) as exc:
+            logger.debug("não consegui ler a bateria: %s", exc)
+            return
+        self.focus.publish_battery(estado.percentage, estado.is_charging)
+
     def _wheel_tick(self) -> None:
         """Um toque curto do motor por detent, quando o perfil pede.
 
@@ -429,6 +457,8 @@ class Daemon:
         if not conexao.linked:
             logger.info("o mouse desconectou")
             self._reapply_at = None
+            # Um mouse desligado não responde; ler a bateria só gastaria tempo.
+            self._battery_at = None
             # O painel diz "nenhum mouse" em vez de seguir mostrando um perfil
             # que nada está aplicando.
             self.focus.publish_device("")
@@ -451,6 +481,8 @@ class Daemon:
         self.state.profile_name = ""
         self.focus.publish_device(self.device.name)
         self._apply_for_window(self.focus.current())
+        # A carga pode ter mudado enquanto ele estava fora (carregando, talvez).
+        self._battery_at = 0.0
 
     def _release_held(self) -> None:
         """Solta tudo o que algum botão estava segurando."""
@@ -642,6 +674,14 @@ class Daemon:
             # Sem observação de foco ainda faz sentido aplicar o padrão.
             self._apply_for_window(None)
 
+        if self._just_appeared:
+            # O aviso de conexão do receptor, que faria o reaplicar sozinho,
+            # chegou antes de o daemon abrir o mouse e se perdeu. Sem isto, os
+            # botões ficavam mudos depois de acordar o notebook na dock: o
+            # mouse esquecia os desvios, e a nossa lista dizia que já estavam
+            # feitos.
+            self._reapply_at = time.monotonic() + _SETTLE_DELAY
+
         signal.signal(signal.SIGINT, self.stop)
         signal.signal(signal.SIGTERM, self.stop)
         # SIGHUP recarrega: é como a interface avisa que a configuração mudou,
@@ -677,6 +717,9 @@ class Daemon:
                         None
                         if self._reapply_at is None
                         else max(0.0, self._reapply_at - time.monotonic()),
+                        None
+                        if self._battery_at is None
+                        else max(0.0, self._battery_at - time.monotonic()),
                     )
                     if p is not None
                 ]
@@ -703,6 +746,9 @@ class Daemon:
                     if self._reapply_at is not None and time.monotonic() >= self._reapply_at:
                         self._reapply_at = None
                         self._reapply()
+
+                    if self._battery_at is not None and time.monotonic() >= self._battery_at:
+                        self._publish_battery()
 
                     if focus_fd is not None and focus_fd in ready:
                         if self.focus.drain_events():
@@ -770,11 +816,18 @@ def main(argv: list[str] | None = None) -> int:
     # Sem mouse o serviço espera em vez de sair. Saindo, o systemd o
     # reiniciava a cada cinco segundos, o journal enchia, e o painel do GNOME
     # dizia "serviço parado" quando o que faltava era o mouse.
+    # Só o mouse que já estava lá quando o serviço subiu está assentado; um
+    # que apareceu durante a espera, ou voltou depois de sumir, acabou de
+    # conectar.
+    just_appeared = False
     while True:
-        devices = wait_for_device()
-        if devices is None:
-            return 0
-        daemon = Daemon(config, devices[0])
+        devices = _discover()
+        if not devices:
+            devices = wait_for_device()
+            if devices is None:
+                return 0
+            just_appeared = True
+        daemon = Daemon(config, devices[0], just_appeared=just_appeared)
         try:
             codigo = daemon.run()
         finally:
@@ -785,6 +838,7 @@ def main(argv: list[str] | None = None) -> int:
         # O receptor sumiu (desplugado, hub do monitor dormiu): volta a esperar.
         logger.info("o mouse sumiu; esperando ele voltar")
         config = config_module.load()
+        just_appeared = True
 
 
 def wait_for_device(poll: float = _DEVICE_POLL) -> list[LogitechDevice] | None:

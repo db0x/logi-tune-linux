@@ -199,6 +199,12 @@ class FocusWatcher:
         if publicar is not None:
             publicar(linhas)
 
+    def publish_battery(self, percentage: int | None, charging: bool) -> None:
+        """Avisa quem mostra a carga do mouse; fora do GNOME ninguém mostra."""
+        publicar = getattr(self._publisher, "publish_battery", None)
+        if publicar is not None:
+            publicar(percentage, charging)
+
     def publish_device(self, name: str) -> None:
         """Avisa quem mostra o nome do mouse; fora do GNOME ninguém mostra."""
         publicar = getattr(self._publisher, "publish_device", None)
@@ -347,6 +353,9 @@ class ShellFocus:
         self._device_name: str | None = None
         #: O que o perfil atual muda em relação ao padrão, já em texto.
         self._changes: list[str] = []
+        #: ``(porcento, carregando)`` para o tooltip; porcento -1 quando o
+        #: mouse só informa um nível grosseiro. ``None``: ainda não lido.
+        self._battery: tuple[int, bool] | None = None
         self._extension_present = False
 
     # -- ciclo de vida -------------------------------------------------
@@ -485,6 +494,12 @@ class ShellFocus:
             self._changes = list(linhas)
         self._schedule(self._send_changes)
 
+    def publish_battery(self, percentage: int | None, charging: bool) -> None:
+        """Diz à extensão a carga do mouse, para o tooltip."""
+        with self._lock:
+            self._battery = (-1 if percentage is None else percentage, charging)
+        self._schedule(self._send_battery)
+
     def _schedule(self, envio) -> None:
         """Roda ``envio`` na thread do D-Bus, dona da conexão."""
         from gi.repository import GLib
@@ -507,6 +522,12 @@ class ShellFocus:
             nome = self._device_name
         if nome is not None:
             self._call_extension("SetDevice", "(s)", (nome,))
+
+    def _send_battery(self) -> None:
+        with self._lock:
+            bateria = self._battery
+        if bateria is not None:
+            self._call_extension("SetBattery", "(ib)", bateria)
 
     def _send_changes(self) -> None:
         with self._lock:
@@ -566,6 +587,7 @@ class ShellFocus:
         # Uma extensão que acabou de (re)aparecer não sabe o mouse nem o perfil
         # atual, e o daemon só avisa quando eles mudam.
         self._send_device()
+        self._send_battery()
         self._send_changes()
         self._send_profile()
 

@@ -12,6 +12,9 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Added
 
+- **The mouse's charge in the GNOME panel menu**, with the theme's battery
+  icon and the percentage. The daemon reads it on start, when the mouse comes
+  back and every five minutes after that.
 - **Haptic feedback on the thumb wheel** (`"wheel_haptics": true`), per
   profile: a short tick for each notch while the wheel switches applications
   or fires actions, at most one every 45 ms and sent without waiting for the
@@ -20,10 +23,10 @@ changes; they are always called out under **Changed** with a migration note.
   per profile — for a game that has no use for it.
 - **Always show the top bar icon** (optional, in the extension's settings).
   It is then coloured while an application profile applies, like GNOME's
-  microphone indicator. The tooltip names the mouse, then the app and profile
-  that apply, *Desktop* for the default settings, or that the service is not
-  running. Under an application profile it lists what the profile changes
-  from the default.
+  microphone indicator. A one-line tooltip names the mouse and the profile
+  that applies, *Desktop* for the default settings, or that the service is not
+  running. The menu repeats this with the app's icon and, under an application
+  profile, lists what the profile changes from the default.
 - **Hold a key** (`key.hold`): a key or combination stays down for as long as
   the mouse button does, for games that want Alt or Shift held. It is let go
   when the button comes up, the profile changes or the daemon stops.
@@ -51,6 +54,14 @@ changes; they are always called out under **Changed** with a migration note.
 
 ### Fixed
 
+- **Buttons work when the mouse turns up while the service is waiting**,
+  e.g. waking a laptop at a docking station with the receiver. The profile
+  went on while the mouse was still settling; it then forgot the diverted
+  buttons, and the service, believing them diverted, never redid it — the
+  panel looked fine and no button did anything until a restart. A mouse that
+  just appeared now gets the profile again two seconds later. Without a mouse,
+  *Open settings* in the panel menu is greyed out. The mouse icon is also
+  struck through in red while the service is not running.
 - **The service waits for the mouse instead of exiting.** With no Logitech
   mouse connected it used to exit, and systemd restarted it every five
   seconds, filling the journal; the GNOME panel then said the service was

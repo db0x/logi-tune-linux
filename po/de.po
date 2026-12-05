@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: logi-tune-linux 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 17:04+0100\n"
+"POT-Creation-Date: 2026-12-03 17:05+0100\n"
 "PO-Revision-Date: 2026-11-28 11:26+0100\n"
 "Last-Translator: Thomas Schwerdt\n"
 "Language-Team: Deutsch\n"
@@ -729,6 +729,7 @@ msgid "not permitted — install the udev rule and log out and back in"
 msgstr "nicht erlaubt – udev-Regel installieren und neu anmelden"
 
 #: logitune/cli.py:527 logitune/cli.py:654
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:259
 msgid "unknown"
 msgstr "unbekannt"
 
@@ -1259,6 +1260,7 @@ msgid "discharging"
 msgstr "entlädt"
 
 #: logitune/hidpp/features/battery.py:28
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:261
 msgid "charging"
 msgstr "lädt"
 
@@ -1581,7 +1583,7 @@ msgid "Checking the connected Logitech devices."
 msgstr "Die angeschlossenen Logitech-Geräte werden geprüft."
 
 #: logitune/ui/window.py:110
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:179
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:240
 msgid "No Logitech mouse found"
 msgstr "Keine Logitech-Maus gefunden"
 
@@ -2090,27 +2092,27 @@ msgstr "Computer wird gewechselt … die Maus trennt sich von diesem Computer."
 msgid "switch computer"
 msgstr "Wechseln des Computers"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:110
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:156
 msgid "Logi Tune Linux profile"
 msgstr "Logi-Tune-Linux-Profil"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:114
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:168
 msgid "Open settings"
 msgstr "Konfiguration öffnen"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:176
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:237
 msgid "The Logi Tune Linux service is not running"
 msgstr "Der Logi-Tune-Linux-Dienst läuft nicht"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:186
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:247
 msgid "Desktop"
 msgstr "Desktop"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:229
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:299
 msgid "Logi Tune Linux not found"
 msgstr "Logi Tune Linux nicht gefunden"
 
-#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:230
+#: packaging/gnome-shell/logi-tune-linux@renangraciano.github.io/extension.js:300
 msgid "The logitune-gui command is not installed or not on the path."
 msgstr "Der Befehl logitune-gui ist nicht installiert oder nicht im Suchpfad."
 
